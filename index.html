@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>짠내항공 — 일본 왕복 항공권 최저가</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="인천·김포 출발 일본 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
+<style>
+  :root {
+    --bg: #faf7f2; --surface: #ffffff; --surface-2: #f4efe6; --ink: #2d2a26; --sub: #6f6961; --faint: #a59e94;
+    --line: #e8e2d8; --accent: #1f6fe5; --accent-soft: #e2edff; --on-accent: #ffffff;
+    --good: #1e8f5c; --warn-soft: #fff2c8; --warn-ink: #6b5200; --bad: #c8453f;
+    --shadow: 0 1px 2px rgba(45,42,38,.05), 0 6px 18px rgba(45,42,38,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --surface: #1d1a16; --surface-2: #25211c; --ink: #f1ece4; --sub: #a59e94; --faint: #756e64;
+      --line: #322d26; --accent: #73a7ff; --accent-soft: #1a2940; --on-accent: #0c1424;
+      --good: #57d596; --warn-soft: #342c13; --warn-ink: #ecd58f; --bad: #f08f88;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5;
+         font-family: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  /* 상단 */
+  header.top { padding: 22px 0 18px; }
+  .back { display: inline-block; font-size: 12.5px; color: var(--sub); margin-bottom: 16px; }
+  .back:hover { color: var(--accent); }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--on-accent);
+                 display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .brand .name { font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 12px 0 6px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { color: var(--sub); font-size: 13.5px; }
+  .status { margin-top: 12px; display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 12.5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+
+  /* 조건 막대 */
+  .filters { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+             backdrop-filter: blur(10px); padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .field > span.title { font-size: 12px; color: var(--sub); font-weight: 600; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg label { padding: 6px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; user-select: none; white-space: nowrap; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .range { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); }
+  .range[hidden] { display: none; }
+  select, input[type=date] { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px;
+                             background: var(--surface); color: var(--ink); color-scheme: light dark; }
+
+  /* 요약 */
+  .summary { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat .label { font-size: 12px; color: var(--sub); font-weight: 600; }
+  .stat .value { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .detail { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  a.stat.hero { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  a.stat.hero .label, a.stat.hero .detail { color: inherit; opacity: .85; }
+
+  h2 { font-size: 17px; margin: 30px 0 4px; letter-spacing: -.01em; }
+  .hint { color: var(--sub); font-size: 12.5px; margin-bottom: 12px; }
+
+  /* 도시 카드 */
+  .dests { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .dest { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .dest-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 14px 16px 10px; }
+  .dest-head .from { font-size: 11.5px; color: var(--sub); }
+  .dest-head .city { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  .dest-head .min { text-align: right; }
+  .dest-head .min b { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .dest-head .min div { font-size: 11.5px; color: var(--sub); }
+  .trip { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 16px; border-top: 1px solid var(--line); transition: background .12s; }
+  .trip:hover { background: var(--surface-2); }
+  .trip .when { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .we { color: var(--accent); }
+  .trip .price { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+  .trip .meta { font-size: 11.5px; color: var(--sub); }
+  .trip .off { font-size: 11.5px; text-align: right; color: var(--sub); }
+  .trip.deal .price { color: var(--good); }
+  .trip.deal .off { color: var(--good); font-weight: 700; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); margin-right: 4px; }
+  .badge.stop { color: var(--bad); }
+
+  /* 전체 순위 */
+  .rank { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .rank a { display: grid; grid-template-columns: 34px 1.1fr 1.3fr 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .rank a:first-child { border-top: 0; }
+  .rank a:hover { background: var(--surface-2); }
+  .rank .n { color: var(--faint); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rank .route { font-weight: 700; }
+  .rank .when { font-variant-numeric: tabular-nums; }
+  .rank .meta { color: var(--sub); font-size: 12.5px; }
+  .rank .price { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rank .price small { display: block; font-weight: 600; font-size: 11.5px; color: var(--sub); }
+  .rank a.deal .price, .rank a.deal .price small { color: var(--good); }
+
+  .note { background: var(--warn-soft); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 26px 0 48px; }
+  .empty { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; color: var(--sub); padding: 36px 16px; text-align: center; }
+
+  @media (max-width: 720px) {
+    h1 { font-size: 23px; }
+    .summary { grid-template-columns: 1fr; }
+    .rank a { grid-template-columns: 26px 1fr auto; }
+    .rank .when, .rank .meta { grid-column: 2; }
+    .rank .price { grid-row: 1 / span 3; grid-column: 3; }
+    .dests { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="/">← 짠허브</a>
+    <div class="brand"><span class="mark" aria-hidden="true">짠</span><span class="name">짠내항공</span></div>
+    <h1>일본 왕복 항공권, <em>가장 싼 날</em>부터</h1>
+    <div class="lede">인천·김포에서 출발하는 일본 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
+    <div class="status"><span class="dot"></span><span id="statusLine">가격을 불러오는 중…</span></div>
+  </header>
+</div>
+
+<div class="filters">
+  <div class="wrap filter-row">
+    <div class="field"><span class="title">숙박</span>
+      <div class="seg">
+        <label><input type="checkbox" name="nights" value="2" checked>2박</label>
+        <label><input type="checkbox" name="nights" value="3" checked>3박</label>
+        <label><input type="checkbox" name="nights" value="4" checked>4박</label>
+      </div>
+    </div>
+    <div class="field"><span class="title">출발 요일</span>
+      <div class="seg">
+        <label><input type="radio" name="weekend" value="any" checked>아무 때나</label>
+        <label><input type="radio" name="weekend" value="weekend">주말 포함</label>
+      </div>
+    </div>
+    <div class="field"><span class="title">출발일</span>
+      <select id="months">
+        <option value="1">앞으로 1개월</option><option value="2">앞으로 2개월</option>
+        <option value="3" selected>앞으로 3개월</option><option value="6">앞으로 6개월</option>
+        <option value="12">앞으로 1년</option>
+        <option value="custom">날짜 직접 선택</option>
+      </select>
+      <span class="range" id="range" hidden>
+        <input type="date" id="fromDate" aria-label="출발일 범위 시작"> – <input type="date" id="toDate" aria-label="출발일 범위 끝">
+      </span>
+    </div>
+    <div class="field">
+      <div class="seg"><label><input type="checkbox" id="direct">직항만</label></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="summary" id="summary"></section>
+
+  <h2>도시별 가장 싼 일정</h2>
+  <div class="hint">일정을 누르면 네이버 항공권 검색 결과가 열립니다. 초록색은 그 노선의 조건 내 평균보다 15% 이상 싼 일정이고, 파란 날짜는 주말입니다.</div>
+  <section class="dests" id="dests"></section>
+
+  <h2>전체에서 가장 싼 30개</h2>
+  <div class="hint">모든 노선을 통틀어 가격이 낮은 순서입니다.</div>
+  <section class="rank" id="list"></section>
+
+  <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. 가격은 하루 두 번(오전 7시, 오후 7시경) 갱신됩니다.</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DEAL_THRESHOLD = 0.15, TOP_PER_DEST = 6;
+// 짠허브 아래(/zzannae-air)에서도, 단독 주소에서도 데이터 파일을 찾도록 현재 경로를 기준으로 잡는다.
+const BASE_PATH = location.pathname.replace(/\/?(index\.html)?$/, "/");
+let airportNames = {}, airlineNames = {}, allRows = [];
+
+const won = n => n.toLocaleString("ko-KR") + "원";
+const nm = c => airportNames[c] || c;
+const toDate = s => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+const dayHtml = s => { const d = toDate(s), w = d.getDay(); const t = `${d.getMonth() + 1}/${d.getDate()}(${"일월화수목금토"[w]})`; return w === 0 || w === 6 ? `<span class="we">${t}</span>` : t; };
+const rangeHtml = r => `${dayHtml(r.dep)} – ${dayHtml(r.ret)}`;
+const naverUrl = r => `https://flight.naver.com/flights/international/${r.o}-${r.d}-${r.dep}/${r.d}-${r.o}-${r.ret}?adult=1&fareType=Y`;
+const airlines = r => (r.air || []).map(c => airlineNames[c] || c).join(" · ");
+const stopBadge = r => r.stops === 0 ? "" : `<span class="badge stop">경유</span>`;
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parseIso = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
+
+function includesWeekend(r) {
+  let sat = false, sun = false;
+  for (let d = toDate(r.dep), end = toDate(r.ret); d <= end; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() === 6) sat = true;
+    if (d.getDay() === 0) sun = true;
+  }
+  return sat && sun;
+}
+
+// 출발일 범위. '날짜 직접 선택'이면 두 날짜 칸의 값을, 아니면 오늘부터 N개월을 쓴다.
+function dateRange() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if ($("months").value !== "custom") {
+    const until = new Date(today); until.setMonth(until.getMonth() + +$("months").value);
+    return [today, until];
+  }
+  const from = $("fromDate").value ? parseIso($("fromDate").value) : today;
+  const until = $("toDate").value ? parseIso($("toDate").value) : new Date(8640000000000000);
+  return from <= until ? [from, until] : [until, from];
+}
+
+function onPeriodChange() {
+  const custom = $("months").value === "custom";
+  $("range").hidden = !custom;
+  if (custom && !$("fromDate").value) {
+    const today = new Date(), until = new Date(); until.setMonth(until.getMonth() + 3);
+    $("fromDate").value = isoDate(today); $("toDate").value = isoDate(until);
+  }
+  renderResults();
+}
+
+function filteredRows() {
+  const days = new Set([...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value + 1));
+  const weekendOnly = document.querySelector("input[name=weekend]:checked").value === "weekend";
+  const directOnly = $("direct").checked;
+  const [from, until] = dateRange();
+  return allRows.filter(r => {
+    if (!days.has(r.days)) return false;
+    if (directOnly && r.stops !== 0) return false;
+    const dep = toDate(r.dep);
+    if (dep < from || dep > until) return false;
+    return !weekendOnly || includesWeekend(r);
+  });
+}
+
+function showEmpty(message) {
+  $("summary").innerHTML = "";
+  $("dests").innerHTML = `<div class="empty">${message}</div>`;
+  $("list").innerHTML = `<div class="empty">${message}</div>`;
+}
+
+function renderResults() {
+  if (!allRows.length) return showEmpty("아직 가져온 가격이 없습니다.");
+  const rows = filteredRows();
+  if (!rows.length) return showEmpty("조건에 맞는 일정이 없습니다. 숙박이나 출발일 범위를 넓혀 보세요.");
+
+  const byRoute = {};
+  rows.forEach(r => (byRoute[r.o + "-" + r.d] ||= []).push(r));
+  const avgOf = {};
+  const groups = Object.entries(byRoute).map(([key, list]) => {
+    list.sort((a, b) => a.price - b.price);
+    avgOf[key] = list.reduce((s, r) => s + r.price, 0) / list.length;
+    return { key, list, avg: avgOf[key], min: list[0].price };
+  }).sort((a, b) => a.min - b.min);
+  const offPct = r => (1 - r.price / avgOf[r.o + "-" + r.d]) * 100;
+  const isDeal = r => offPct(r) >= DEAL_THRESHOLD * 100;
+  const offText = r => { const p = offPct(r); return p >= 0 ? `평균보다 ${p.toFixed(0)}% 저렴` : `평균보다 ${(-p).toFixed(0)}% 비쌈`; };
+
+  const sorted = [...rows].sort((a, b) => a.price - b.price);
+  const best = sorted[0], dealCount = rows.filter(isDeal).length;
+  $("summary").innerHTML = `
+    <a class="stat hero" href="${naverUrl(best)}" target="_blank" rel="noopener">
+      <div class="label">지금 가장 싼 일정</div>
+      <div class="value">${won(best.price)}</div>
+      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${best.days - 1}박 · ${airlines(best)}</div>
+    </a>
+    <div class="stat"><div class="label">조건에 맞는 일정</div><div class="value">${rows.length.toLocaleString("ko-KR")}개</div><div class="detail">${groups.length}개 노선</div></div>
+    <div class="stat"><div class="label">평균보다 15% 이상 싼 일정</div><div class="value">${dealCount.toLocaleString("ko-KR")}개</div><div class="detail">노선별 조건 내 평균 기준</div></div>`;
+
+  $("dests").innerHTML = groups.map(g => {
+    const [o, d] = g.key.split("-");
+    return `<article class="dest">
+      <div class="dest-head">
+        <div><div class="from">${nm(o)} 출발</div><div class="city">${nm(d)}</div></div>
+        <div class="min"><b>${won(g.min)}</b><div>평균 ${won(Math.round(g.avg))}</div></div>
+      </div>` +
+      g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener">
+        <span class="when">${rangeHtml(r)}</span><span class="price">${won(r.price)}</span>
+        <span class="meta"><span class="badge">${r.days - 1}박</span>${stopBadge(r)}${airlines(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
+      `</article>`;
+  }).join("");
+
+  $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener">
+      <span class="n">${i + 1}</span><span class="route">${nm(r.o)} → ${nm(r.d)}</span>
+      <span class="when">${rangeHtml(r)}</span>
+      <span class="meta"><span class="badge">${r.days - 1}박</span>${stopBadge(r)}${airlines(r)}</span>
+      <span class="price">${won(r.price)}<small>${offText(r)}</small></span></a>`).join("");
+}
+
+async function load() {
+  try {
+    const res = await fetch(BASE_PATH + "data/flights.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    airportNames = data.airport_names; airlineNames = data.airline_names;
+    allRows = data.rows.map(values => Object.fromEntries(data.columns.map((c, i) => [c, values[i]])));
+    $("statusLine").textContent = `${data.fetched_at}에 가져온 가격 · 일정 ${allRows.length.toLocaleString("ko-KR")}건` +
+      (data.failed.length ? ` · 이번에 못 가져온 노선: ${data.failed.join(", ")}` : "");
+    renderResults();
+  } catch (e) {
+    $("statusLine").textContent = "가격을 불러오지 못했습니다.";
+    showEmpty("가격 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.");
+  }
+}
+
+document.querySelectorAll("input[name=nights], input[name=weekend], #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
+$("months").addEventListener("change", onPeriodChange);
+load();
+</script>
+</body>
+</html>

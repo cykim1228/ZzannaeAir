@@ -1,0 +1,25 @@
+{
+  "routes": [
+    ["ICN", "NRT"],
+    ["ICN", "KIX"],
+    ["ICN", "FUK"],
+    ["ICN", "NGO"],
+    ["ICN", "CTS"],
+    ["ICN", "OKA"],
+    ["ICN", "KOJ"],
+    ["ICN", "KMJ"],
+    ["ICN", "HIJ"],
+    ["ICN", "OKJ"],
+    ["ICN", "TAK"],
+    ["ICN", "MYJ"],
+    ["ICN", "YGJ"],
+    ["ICN", "FSZ"],
+    ["ICN", "KKJ"],
+    ["GMP", "HND"],
+    ["GMP", "KIX"]
+  ],
+  "trip_days": [3, 4, 5],
+  "delay_seconds": [4, 8],
+  "headless": false,
+  "hide_window": true
+}

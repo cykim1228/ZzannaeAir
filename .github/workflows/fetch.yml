@@ -6,12 +6,6 @@ on:
     - cron: "0 22 * * *"
     - cron: "0 10 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scraper/**"
-      - "config.json"
-      - ".github/workflows/fetch.yml"
 
 permissions:
   contents: write
@@ -32,7 +26,7 @@ jobs:
           python-version: "3.12"
 
       - name: 준비
-        run: pip install -r requirements.txt
+        run: pip install -r scraper/requirements.txt
 
       # 네이버 화면을 실제 크롬 창으로 열어야 해서 가상 화면(xvfb)을 붙여 실행한다.
       - name: 가격 가져오기

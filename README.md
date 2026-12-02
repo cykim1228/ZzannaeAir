@@ -15,7 +15,7 @@
 ## 직접 실행
 
 ```bash
-pip install -r requirements.txt
+pip install -r scraper/requirements.txt
 python scraper/fetch.py            # 전체 노선
 python scraper/fetch.py --limit 2  # 시험용
 ```

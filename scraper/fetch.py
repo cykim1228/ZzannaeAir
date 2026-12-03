@@ -11,6 +11,7 @@ import argparse, json, os, sys
 from datetime import datetime, timezone, timedelta
 
 import watch
+from progress import ProgressReporter
 
 DATA_PATH = os.path.join(watch.ROOT, "data", "flights.json")
 COLUMNS = ["o", "d", "dep", "ret", "price", "days", "air", "stops"]
@@ -32,7 +33,13 @@ def main():
 
     config = watch.load_config()
     routes = config["routes"][:args.limit] if args.limit else config["routes"]
-    rows, failed = watch.scan(routes, config)
+    reporter = ProgressReporter(len(routes))
+    rows, failed = [], []
+    try:
+        rows, failed = watch.scan(routes, config,
+                                  on_progress=lambda done, total, route_rows, label: reporter.update(done, total, label))
+    finally:
+        reporter.finish(bool(rows))
     if not rows:
         print("한 노선도 가져오지 못했습니다. 기존 데이터 파일은 그대로 둡니다.")
         sys.exit(1)

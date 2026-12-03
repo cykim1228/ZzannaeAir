@@ -2,7 +2,9 @@
 // 토큰은 Vercel 환경변수 GITHUB_DISPATCH_TOKEN에 넣는다 (ZzannaeAir 저장소의 Actions 쓰기 권한).
 const REPO = "cykim1228/ZzannaeAir";
 const WORKFLOW = "fetch.yml";
-const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}`;
+const PROGRESS_CHECK_NAME = "price-fetch-progress"; // scraper/progress.py의 CHECK_NAME과 같아야 한다
+const REPO_API = `https://api.github.com/repos/${REPO}`;
+const WORKFLOW_API = `${REPO_API}/actions/workflows/${WORKFLOW}`;
 
 function headers() {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
@@ -11,15 +13,27 @@ function headers() {
 }
 
 async function latestRun() {
-  const res = await fetch(`${API}/runs?per_page=1`, { headers: headers() });
+  const res = await fetch(`${WORKFLOW_API}/runs?per_page=1`, { headers: headers() });
   if (!res.ok) throw new Error(`GitHub 조회 실패 (${res.status})`);
   const run = (await res.json()).workflow_runs[0];
   if (!run) return null;
-  return { status: run.status, conclusion: run.conclusion, createdAt: run.created_at, updatedAt: run.updated_at };
+  return { status: run.status, conclusion: run.conclusion, createdAt: run.created_at, updatedAt: run.updated_at, headSha: run.head_sha };
+}
+
+// 실행 중인 가져오기가 적어 둔 완료율. 아직 기록이 없으면 null.
+async function runProgress(headSha) {
+  const url = `${REPO_API}/commits/${headSha}/check-runs?check_name=${PROGRESS_CHECK_NAME}&status=in_progress&per_page=5`;
+  const res = await fetch(url, { headers: headers() });
+  if (!res.ok) return null;
+  const checks = (await res.json()).check_runs || [];
+  checks.sort((a, b) => new Date(b.started_at) - new Date(a.started_at));
+  const match = checks.length && /^(\d+)\/(\d+)$/.exec(checks[0].output.title || "");
+  if (!match) return null;
+  return { done: Number(match[1]), total: Number(match[2]), label: checks[0].output.summary || "" };
 }
 
 async function startRun() {
-  const res = await fetch(`${API}/dispatches`, {
+  const res = await fetch(`${WORKFLOW_API}/dispatches`, {
     method: "POST",
     headers: { ...headers(), "Content-Type": "application/json" },
     body: JSON.stringify({ ref: "main" }),
@@ -27,4 +41,4 @@ async function startRun() {
   if (res.status !== 204) throw new Error(`GitHub 실행 요청 실패 (${res.status})`);
 }
 
-module.exports = { latestRun, startRun, hasToken: () => Boolean(process.env.GITHUB_DISPATCH_TOKEN) };
+module.exports = { latestRun, runProgress, startRun, hasToken: () => Boolean(process.env.GITHUB_DISPATCH_TOKEN) };

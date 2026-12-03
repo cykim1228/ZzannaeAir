@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  checks: write  # 진행 상황(완료율) 기록용
 
 concurrency:
   group: fetch
@@ -27,6 +28,8 @@ jobs:
 
       # 네이버 화면을 실제 크롬 창으로 열어야 해서 가상 화면(xvfb)을 붙여 실행한다.
       - name: 가격 가져오기
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: xvfb-run --auto-servernum --server-args="-screen 0 1280x1000x24" python scraper/fetch.py
 
       - name: 결과 올리기

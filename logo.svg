@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="짠내항공">
+  <rect x="10" y="10" width="100" height="100" rx="28" fill="#1f6fe5"/>
+  <!-- 비행기 뒤로 흩날리는 소금 알갱이 -->
+  <g fill="#ffffff">
+    <rect x="41" y="69" width="10" height="10" rx="2.500" transform="rotate(20 46 74)"/>
+    <rect x="27" y="67" width="8" height="8" rx="2" transform="rotate(-15 31 71)" opacity=".9"/>
+    <rect x="40" y="85" width="8" height="8" rx="2" transform="rotate(35 44 89)" opacity=".9"/>
+    <rect x="25" y="82" width="9" height="9" rx="2.200" transform="rotate(10 29.500 86.500)" opacity=".8"/>
+    <rect x="18" y="76" width="5" height="5" rx="1.300" opacity=".65"/>
+    <rect x="34" y="97" width="5" height="5" rx="1.300" transform="rotate(25 36.500 99.500)" opacity=".65"/>
+  </g>
+
+  <!-- 비행기 (오른쪽 위로) -->
+  <g transform="translate(68 52) rotate(45)" fill="#ffffff">
+    <path d="M0-33c4.200 0 6 7 6 13v36c0 5-3.500 9-6 11-2.500-2-6-6-6-11v-36c0-6 1.800-13 6-13z"/>
+    <path d="M5-9l28 19v7L5 8zM-5-9l-28 19v7L-5 8z"/>
+    <path d="M4 15l11 8v5L4 25zM-4 15l-11 8v5L-4 25z"/>
+  </g>
+</svg>

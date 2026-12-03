@@ -6,6 +6,18 @@
 <title>짠내항공 — 일본 왕복 항공권 최저가</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="인천·김포 출발 일본 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="짠내항공">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="짠내항공 — 일본 왕복 항공권 최저가">
+<meta property="og:description" content="인천·김포 출발 일본 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
+<meta property="og:url" content="https://zzan-hub.vercel.app/zzannae-air/">
+<meta property="og:image" content="https://zzan-hub.vercel.app/zzannae-air/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="짠내항공 — 일본 왕복 항공권 최저가">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
   :root {
     --bg: #faf7f2; --surface: #ffffff; --surface-2: #f4efe6; --ink: #2d2a26; --sub: #6f6961; --faint: #a59e94;
@@ -33,8 +45,7 @@
   .back { display: inline-block; font-size: 12.5px; color: var(--sub); margin-bottom: 16px; }
   .back:hover { color: var(--accent); }
   .brand { display: flex; align-items: center; gap: 8px; }
-  .brand .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--on-accent);
-                 display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .brand .logo { width: 32px; height: 32px; display: block; }
   .brand .name { font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
   h1 { font-size: 28px; line-height: 1.25; margin: 12px 0 6px; letter-spacing: -.02em; }
   h1 em { font-style: normal; color: var(--accent); }
@@ -115,8 +126,33 @@
   .rank .price small { display: block; font-weight: 600; font-size: 11.5px; color: var(--sub); }
   .rank a.deal .price, .rank a.deal .price small { color: var(--good); }
 
-  .note { background: var(--warn-soft); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 26px 0 48px; }
+  .note { background: var(--warn-soft); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 26px 0 40px; }
   .empty { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; color: var(--sub); padding: 36px 16px; text-align: center; }
+
+  /* 가져오기 전 안내 창 */
+  dialog.confirm { border: 1px solid var(--line); border-radius: 18px; padding: 24px; width: min(420px, calc(100vw - 32px));
+                   background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+  dialog.confirm::backdrop { background: rgba(20, 18, 15, .55); }
+  dialog.confirm h3 { margin: 0 0 10px; font-size: 18px; letter-spacing: -.01em; }
+  dialog.confirm p { margin: 0 0 8px; font-size: 14px; }
+  dialog.confirm p.dim { color: var(--sub); font-size: 13px; }
+  .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .dialog-btn { font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; height: 46px; border-radius: 12px;
+                border: 1px solid var(--line); background: transparent; color: var(--sub); }
+  .dialog-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .dialog-btn.danger { color: var(--bad); border-color: var(--bad); }
+
+  /* 짠짠 서비스 사이트맵 */
+  .site-footer { border-top: 1px solid var(--line); padding: 28px 0 36px; text-align: center; }
+  .foot-title { margin: 0; font-weight: 800; font-size: 14px; }
+  .foot-title em { font-style: normal; color: var(--accent); }
+  .foot-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--sub); }
+  .foot-links { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .foot-links a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line);
+                  border-radius: 999px; background: var(--surface); font-size: 13.5px; }
+  .foot-links a:hover { border-color: var(--accent); }
+  .foot-links span { font-size: 12px; color: var(--sub); }
+  .foot-copy { margin: 20px 0 0; font-size: 12px; color: var(--faint); }
 
   @media (max-width: 720px) {
     h1 { font-size: 23px; }
@@ -131,8 +167,8 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="back" href="/">← 짠허브</a>
-    <div class="brand"><span class="mark" aria-hidden="true">짠</span><span class="name">짠내항공</span></div>
+    <a class="back" href="https://zzan-hub.vercel.app/">← 짠허브</a>
+    <div class="brand"><img class="logo" src="logo.svg" alt="" width="32" height="32"><span class="name">짠내항공</span></div>
     <h1>일본 왕복 항공권, <em>가장 싼 날</em>부터</h1>
     <div class="lede">인천·김포에서 출발하는 일본 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
     <div class="status">
@@ -191,6 +227,41 @@
 
   <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. '가격 새로 가져오기'를 누르면 서버가 약 4분 동안 새 가격을 가져옵니다.</div>
 </main>
+
+<!-- 짠짠 서비스 사이트맵: 짠허브와 형제 서비스로 가는 길 -->
+<footer class="site-footer">
+  <nav class="wrap" aria-label="짠짠 서비스">
+    <p class="foot-title">짠내항공은 <em>짠허브</em>의 서비스예요</p>
+    <p class="foot-sub">짠짠이 필요해서 만든 다른 서비스도 구경해 보세요.</p>
+    <ul class="foot-links">
+      <li><a href="https://zzan-hub.vercel.app/"><b>짠허브</b><span>짠짠 서비스 모음</span></a></li>
+      <li><a href="https://zzan-hub.vercel.app/moyeorock"><b>모여락</b><span>약속 잡기</span></a></li>
+      <li><a href="https://zzan-hub.vercel.app/zzannae-air/"><b>짠내항공</b><span>일본 항공권 최저가</span></a></li>
+    </ul>
+    <p class="foot-copy">만든 사람 짠짠</p>
+  </nav>
+</footer>
+
+<!-- 최근 24시간 안에 가져온 가격이 있을 때 '가격 새로 가져오기'를 누르면 뜨는 안내 -->
+<dialog class="confirm" id="refreshDialog" aria-labelledby="dialogTitle">
+  <div id="dialogStepNotice">
+    <h3 id="dialogTitle">지금 가격도 충분히 최신이에요</h3>
+    <p><b id="dialogAge"></b>에 가져온 가격이에요. 항공권 최저가는 하루 사이에 크게 달라지지 않아서, 새로 가져와도 지금 보이는 가격과 거의 같을 가능성이 높아요.</p>
+    <p class="dim">예약 직전의 정확한 가격은 일정을 눌러 네이버에서 확인하는 편이 빨라요.</p>
+    <div class="dialog-actions">
+      <button type="button" class="dialog-btn primary" id="dialogKeep">지금 가격으로 볼게요</button>
+      <button type="button" class="dialog-btn" id="dialogInsist">그래도 새로 가져오기</button>
+    </div>
+  </div>
+  <div id="dialogStepConfirm" hidden>
+    <h3>정말 새로 가져올까요?</h3>
+    <p>서버가 약 4분 동안 17개 노선을 다시 조회합니다. 끝날 때까지 다른 사람도 새로 가져올 수 없어요.</p>
+    <div class="dialog-actions">
+      <button type="button" class="dialog-btn primary" id="dialogCancel">취소</button>
+      <button type="button" class="dialog-btn danger" id="dialogRun">네, 가져올게요</button>
+    </div>
+  </div>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -374,6 +445,30 @@ async function waitForNewData() {
   setBusy(false, "시간이 너무 오래 걸립니다. 잠시 뒤 새로고침해 주세요.");
 }
 
+const FRESH_HOURS = 24;
+
+// 가져온 시각("YYYY-MM-DD HH:MM", 한국 시간)으로부터 지난 시간. 알 수 없으면 Infinity.
+function hoursSinceFetch() {
+  if (!fetchedAt) return Infinity;
+  const at = new Date(fetchedAt.replace(" ", "T") + ":00+09:00");
+  return isNaN(at) ? Infinity : (Date.now() - at.getTime()) / 3600000;
+}
+
+function ageText(hours) {
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}분 전`;
+  return `${Math.floor(hours)}시간 전`;
+}
+
+// 버튼을 눌렀을 때: 최근 24시간 안에 가져온 가격이 있으면 안내 → 재확인을 거치고, 없으면 바로 가져온다.
+function onRefreshClick() {
+  const hours = hoursSinceFetch();
+  if (hours >= FRESH_HOURS) return requestRefresh();
+  $("dialogAge").textContent = ageText(hours);
+  $("dialogStepNotice").hidden = false;
+  $("dialogStepConfirm").hidden = true;
+  $("refreshDialog").showModal();
+}
+
 async function requestRefresh() {
   setBusy(true, "서버에 가져오기를 요청하는 중…");
   showProgress(null);
@@ -402,7 +497,11 @@ async function load() {
 
 document.querySelectorAll("input[name=nights], input[name=weekend], #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
 $("months").addEventListener("change", onPeriodChange);
-$("refreshBtn").addEventListener("click", requestRefresh);
+$("refreshBtn").addEventListener("click", onRefreshClick);
+$("dialogKeep").addEventListener("click", () => $("refreshDialog").close());
+$("dialogCancel").addEventListener("click", () => $("refreshDialog").close());
+$("dialogInsist").addEventListener("click", () => { $("dialogStepNotice").hidden = true; $("dialogStepConfirm").hidden = false; });
+$("dialogRun").addEventListener("click", () => { $("refreshDialog").close(); requestRefresh(); });
 load();
 </script>
 </body>

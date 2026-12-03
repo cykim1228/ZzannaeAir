@@ -40,7 +40,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "바뀐 내용 없음"
           else
-            git commit -m "data: 가격 갱신"
+            git commit -m "📦 가격 데이터 갱신"
             git pull --rebase
             git push
           fi

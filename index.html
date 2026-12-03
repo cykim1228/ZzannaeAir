@@ -44,9 +44,11 @@
 
   /* 상단 */
   header.top { padding: 22px 0 18px; }
-  .back { display: inline-block; font-size: 12.5px; color: var(--sub); margin-bottom: 16px; }
-  .back:hover { color: var(--accent); }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .brand { display: flex; align-items: center; gap: 8px; }
+  .others { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+            border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+  .others:hover { background: var(--surface-2); }
   .brand .logo { width: 32px; height: 32px; display: block; }
   .brand .name { font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
   h1 { font-size: 28px; line-height: 1.25; margin: 12px 0 6px; letter-spacing: -.02em; }
@@ -169,8 +171,10 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="back" href="https://zzan-hub.vercel.app/">← 짠허브</a>
-    <div class="brand"><img class="logo" src="logo.svg" alt="" width="32" height="32"><span class="name">짠내항공</span></div>
+    <div class="topline">
+      <div class="brand"><img class="logo" src="logo.svg" alt="" width="32" height="32"><span class="name">짠내항공</span></div>
+      <a class="others" href="https://zzan-hub.vercel.app/">짠짠의 다른 서비스 <span aria-hidden="true">→</span></a>
+    </div>
     <h1>일본 왕복 항공권, <em>가장 싼 날</em>부터</h1>
     <div class="lede">인천·김포에서 출발하는 일본 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
     <div class="status">

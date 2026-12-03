@@ -18,7 +18,7 @@
     ["GMP", "HND"],
     ["GMP", "KIX"]
   ],
-  "trip_days": [3, 4, 5],
+  "trip_days": [1, 2, 3, 4, 5],
   "delay_seconds": [4, 8],
   "headless": false,
   "hide_window": true

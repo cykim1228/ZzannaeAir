@@ -93,8 +93,59 @@
   a.stat.hero { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   a.stat.hero .label, a.stat.hero .detail { color: inherit; opacity: .85; }
 
-  h2 { font-size: 17px; margin: 30px 0 4px; letter-spacing: -.01em; }
+  h2 { font-size: 17px; margin: 30px 0 4px; letter-spacing: -.01em; scroll-margin-top: 130px; }
   .hint { color: var(--sub); font-size: 12.5px; margin-bottom: 12px; }
+
+  /* 달력 — 한 달을 띄워 놓고 날짜마다 최저가를 적는다. 주마다 가장 싼 일정은 출발일부터 귀국일까지 형광펜처럼 긋는다. 쌀수록 진하다. */
+  .routes { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+  .routes::-webkit-scrollbar { display: none; }
+  .route-chip { font: inherit; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+                border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); }
+  .route-chip b { font-size: 14px; }
+  .route-chip .min { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .route-chip:hover { border-color: var(--accent); }
+  .route-chip[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .cal { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .cal-nav { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .cal-nav b { font-size: 16px; min-width: 104px; white-space: nowrap; text-align: center; }
+  .month-nav { font: inherit; font-size: 18px; line-height: 1; cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
+               border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .month-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .month-nav:disabled { opacity: .35; cursor: default; }
+  .scale { margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sub); }
+  .scale i { width: clamp(40px, 12vw, 90px); height: 12px; border-radius: 3px 8px 4px 9px / 8px 4px 9px 3px;
+             background: linear-gradient(to right, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--accent)); }
+  .cal-head, .week-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cal-head span { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--sub); padding: 8px 0; }
+  .cal-head span:first-child, .cal-head span:last-child { color: var(--accent); }
+  .week-row { row-gap: 4px; padding-bottom: 8px; border-top: 1px solid var(--line);
+              background: repeating-linear-gradient(to right, transparent 0 calc(100% / 7 - 1px), var(--line) calc(100% / 7 - 1px) calc(100% / 7)); }
+  .week-row .d { grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px 0; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .week-row .d.we { color: var(--accent); }
+  .week-row .d.out { opacity: .35; }
+  .week-row .d.today span { display: inline-block; min-width: 20px; text-align: center; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; padding: 0 4px; }
+  .fare { font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ink);
+          background: none; border: 0; border-radius: 6px; padding: 1px 5px; margin-left: -5px; }
+  .fare.low { color: var(--accent); font-weight: 800; }
+  .fare:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .fare[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+  .pick { grid-row: 1 / -1; margin: 3px 3px -4px; border-radius: 10px; pointer-events: none;
+          background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .pick.more { margin-left: -2px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .pick.cut { margin-right: -2px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .cal-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .cal-pick.hint { color: var(--sub); font-size: 12.5px; }
+  .cal-pick .we { color: var(--accent); }
+  .cal-pick a { margin-left: auto; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .cal-pick a:hover { text-decoration: underline; }
+  .bar { margin: 0 4px; padding: 0 8px; font-size: 12.5px; font-weight: 800; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+         color: var(--ink); background: color-mix(in srgb, var(--accent) var(--depth), var(--surface)); border-radius: 3px 10px 4px 11px / 10px 4px 11px 3px;
+         font-variant-numeric: tabular-nums; }
+  .bar.more { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+  .bar.cut { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+  .bar small { font-size: 11.5px; font-weight: 600; margin-left: 6px; opacity: .85; }
+  .bar.strong { color: var(--on-accent); }
+  .bar:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 
   /* 도시 카드 */
   .dests { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
@@ -102,6 +153,8 @@
   .dest-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 14px 16px 10px; }
   .dest-head .from { font-size: 11.5px; color: var(--sub); }
   .dest-head .city { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  button.city { font-family: inherit; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+  button.city:hover { color: var(--accent); }
   .dest-head .min { text-align: right; }
   .dest-head .min b { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .dest-head .min div { font-size: 11.5px; color: var(--sub); }
@@ -165,6 +218,10 @@
     .rank .when, .rank .meta { grid-column: 2; }
     .rank .price { grid-row: 1 / span 3; grid-column: 3; }
     .dests { grid-template-columns: 1fr; }
+    .bar { margin: 0 2px; padding: 0 5px; font-size: 11.5px; }
+    .bar small { font-size: 10.5px; margin-left: 4px; }
+    .week-row .d { padding: 5px 3px 0; }
+    .fare { font-size: 11.5px; padding: 1px 3px; margin-left: -3px; }
   }
 </style>
 </head>
@@ -192,6 +249,8 @@
   <div class="wrap filter-row">
     <div class="field"><span class="title">숙박</span>
       <div class="seg">
+        <label><input type="checkbox" name="nights" value="0">당일치기</label>
+        <label><input type="checkbox" name="nights" value="1">1박</label>
         <label><input type="checkbox" name="nights" value="2" checked>2박</label>
         <label><input type="checkbox" name="nights" value="3" checked>3박</label>
         <label><input type="checkbox" name="nights" value="4" checked>4박</label>
@@ -223,8 +282,13 @@
 <main class="wrap">
   <section class="summary" id="summary"></section>
 
+  <h2 id="calendarTitle">달력으로 보는 최저가</h2>
+  <div class="hint" id="calendarHint"></div>
+  <div class="routes" id="routes" role="group" aria-label="노선 고르기"></div>
+  <section class="cal" id="calendar"></section>
+
   <h2>도시별 가장 싼 일정</h2>
-  <div class="hint">일정을 누르면 네이버 항공권 검색 결과가 열립니다. 초록색은 그 노선의 조건 내 평균보다 15% 이상 싼 일정이고, 파란 날짜는 주말입니다.</div>
+  <div class="hint">도시 이름을 누르면 위 달력이 그 노선으로 바뀝니다. 일정을 누르면 네이버 항공권 검색 결과가 열립니다. 초록색은 그 노선의 조건 내 평균보다 15% 이상 싼 일정이고, 파란 날짜는 주말입니다.</div>
   <section class="dests" id="dests"></section>
 
   <h2>전체에서 가장 싼 30개</h2>
@@ -284,6 +348,7 @@ const dayHtml = s => { const d = toDate(s), w = d.getDay(); const t = `${d.getMo
 const rangeHtml = r => `${dayHtml(r.dep)} – ${dayHtml(r.ret)}`;
 const naverUrl = r => `https://flight.naver.com/flights/international/${r.o}-${r.d}-${r.dep}/${r.d}-${r.o}-${r.ret}?adult=1&fareType=Y`;
 const airlines = r => (r.air || []).map(c => airlineNames[c] || c).join(" · ");
+const stayLabel = r => r.days === 1 ? "당일치기" : `${r.days - 1}박`;
 const stopBadge = r => r.stops === 0 ? "" : `<span class="badge stop">경유</span>`;
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseIso = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -335,6 +400,8 @@ function filteredRows() {
 
 function showEmpty(message) {
   $("summary").innerHTML = "";
+  $("routes").innerHTML = ""; $("calendarHint").textContent = "";
+  $("calendar").innerHTML = `<div class="empty">${message}</div>`;
   $("dests").innerHTML = `<div class="empty">${message}</div>`;
   $("list").innerHTML = `<div class="empty">${message}</div>`;
 }
@@ -342,7 +409,14 @@ function showEmpty(message) {
 function renderResults() {
   if (!allRows.length) return showEmpty("아직 가져온 가격이 없습니다.");
   const rows = filteredRows();
-  if (!rows.length) return showEmpty("조건에 맞는 일정이 없습니다. 숙박이나 출발일 범위를 넓혀 보세요.");
+  if (!rows.length) {
+    // 고른 숙박 길이의 가격을 아직 한 번도 가져오지 않은 경우(예: 새로 생긴 당일치기·1박)는 따로 알려준다.
+    const fetched = new Set(allRows.map(r => r.days));
+    const wanted = [...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value + 1);
+    return showEmpty(wanted.length && !wanted.some(n => fetched.has(n))
+      ? "고른 숙박 길이의 가격은 아직 가져오지 않았습니다. '가격 새로 가져오기'를 눌러 주세요."
+      : "조건에 맞는 일정이 없습니다. 숙박이나 출발일 범위를 넓혀 보세요.");
+  }
 
   const byRoute = {};
   rows.forEach(r => (byRoute[r.o + "-" + r.d] ||= []).push(r));
@@ -362,29 +436,177 @@ function renderResults() {
     <a class="stat hero" href="${naverUrl(best)}" target="_blank" rel="noopener">
       <div class="label">지금 가장 싼 일정</div>
       <div class="value">${won(best.price)}</div>
-      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${best.days - 1}박 · ${airlines(best)}</div>
+      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${stayLabel(best)} · ${airlines(best)}</div>
     </a>
     <div class="stat"><div class="label">조건에 맞는 일정</div><div class="value">${rows.length.toLocaleString("ko-KR")}개</div><div class="detail">${groups.length}개 노선</div></div>
     <div class="stat"><div class="label">평균보다 15% 이상 싼 일정</div><div class="value">${dealCount.toLocaleString("ko-KR")}개</div><div class="detail">노선별 조건 내 평균 기준</div></div>`;
+
+  renderCalendar(groups);
 
   $("dests").innerHTML = groups.map(g => {
     const [o, d] = g.key.split("-");
     return `<article class="dest">
       <div class="dest-head">
-        <div><div class="from">${nm(o)} 출발</div><div class="city">${nm(d)}</div></div>
+        <div><div class="from">${nm(o)} 출발</div><button type="button" class="city" data-route="${g.key}" title="달력에서 보기">${nm(d)}</button></div>
         <div class="min"><b>${won(g.min)}</b><div>평균 ${won(Math.round(g.avg))}</div></div>
       </div>` +
       g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener">
         <span class="when">${rangeHtml(r)}</span><span class="price">${won(r.price)}</span>
-        <span class="meta"><span class="badge">${r.days - 1}박</span>${stopBadge(r)}${airlines(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
+        <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
       `</article>`;
   }).join("");
 
   $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener">
       <span class="n">${i + 1}</span><span class="route">${nm(r.o)} → ${nm(r.d)}</span>
       <span class="when">${rangeHtml(r)}</span>
-      <span class="meta"><span class="badge">${r.days - 1}박</span>${stopBadge(r)}${airlines(r)}</span>
+      <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}</span>
       <span class="price">${won(r.price)}<small>${offText(r)}</small></span></a>`).join("");
+}
+
+// 달력에 보여줄 범위. selectedRoute가 null이면 '전체'(모든 노선), 노선("ICN-KIX")이면 그 노선만.
+// selectedMonth("202612")는 띄워 둔 달이고, selectedTrip은 가격을 눌러 고른 일정(tripKey)이다.
+let selectedRoute = null, selectedMonth = null, selectedTrip = null;
+// 한 주에 긋는 띠의 최대 줄 수. 그 주에 출발하는 일정 중 싼 것부터 이 수만큼만 긋는다.
+const WEEK_LANES = 2;
+const manWon = n => (n / 10000).toFixed(1);
+const DAY_MS = 86400000;
+const routeLabel = key => { const [o, d] = key.split("-"); return (o === "GMP" ? "김포발 " : "") + nm(d); };
+const tripKey = r => `${r.o}-${r.d}-${r.dep}-${r.ret}`;
+const ymd = d => isoDate(d).replaceAll("-", "");
+// 띠의 진하기(%). 달력에 그은 일정 중 가장 싼 것이 가장 진하고, 비쌀수록 옅어진다.
+const DEPTH_MAX = 100, DEPTH_MIN = 14;
+
+// 한 달짜리 달력. 날짜마다 그날 출발하는 가장 싼 가격을 적고, 주마다 가장 싼 일정을 출발일~귀국일 띠로 긋는다.
+// groups의 list는 가격 오름차순이다.
+function renderCalendar(groups) {
+  const group = groups.find(g => g.key === selectedRoute);
+  if (!group) selectedRoute = null;
+
+  const scope = group ? [group] : groups;
+  const months = [...new Set(scope.flatMap(g => g.list.map(r => r.dep.slice(0, 6))))].sort();
+  // 띄울 달이 없어졌으면(노선·조건이 바뀜) 가장 싼 일정이 있는 달로 간다.
+  if (!months.includes(selectedMonth)) selectedMonth = scope[0].list[0].dep.slice(0, 6);
+  const inMonth = r => r.dep.startsWith(selectedMonth);
+  const year = +selectedMonth.slice(0, 4), month = +selectedMonth.slice(4, 6);
+
+  // 출발일마다 가장 싼 일정.
+  const cheapestByDep = {};
+  scope.forEach(g => g.list.forEach(r => {
+    if (inMonth(r) && !(cheapestByDep[r.dep]?.price <= r.price)) cheapestByDep[r.dep] = r;
+  }));
+  const dayTrips = Object.values(cheapestByDep);
+  const monthLow = Math.min(...dayTrips.map(r => r.price));
+  const picked = dayTrips.find(r => tripKey(r) === selectedTrip);
+  if (!picked) selectedTrip = null;
+
+  // 달력 범위: 그 달 1일이 있는 주부터 말일이 있는 주까지.
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = new Date(year, month - 1, 1); start.setDate(start.getDate() - start.getDay());
+  const dayIndex = date => Math.round((date - start) / DAY_MS);
+  const weekCount = Math.floor(dayIndex(new Date(year, month, 0)) / 7) + 1;
+  const span = r => ({ r, dep: dayIndex(toDate(r.dep)), ret: dayIndex(toDate(r.ret)) });
+
+  // 주마다 그 주에 출발하는 일정을 싼 순서로 WEEK_LANES개까지 긋는다. 전체 보기에서는 노선마다 하나씩만 후보로 삼는다.
+  // 달 전체에서 싼 일정부터 자리를 잡으므로, 다른 주에서 넘어온 띠와 겹쳐 빈 줄이 없으면 더 비싼 쪽이 빠진다.
+  const candidates = [];
+  for (let week = 0; week < weekCount; week++) {
+    const inWeek = r => Math.floor(dayIndex(toDate(r.dep)) / 7) === week;
+    (group ? dayTrips.filter(inWeek) : groups.map(g => g.list.find(r => inMonth(r) && inWeek(r))).filter(Boolean))
+      .forEach(r => candidates.push({ ...span(r), week }));
+  }
+  const lanes = Array.from({ length: WEEK_LANES }, () => []);
+  const drawnInWeek = {};
+  const bars = [];
+  candidates.sort((a, b) => a.r.price - b.r.price).forEach(t => {
+    if (drawnInWeek[t.week] === WEEK_LANES) return;
+    const lane = lanes.findIndex(taken => taken.every(o => o.ret < t.dep || o.dep > t.ret));
+    if (lane < 0) return;
+    lanes[lane].push(t); bars.push({ ...t, lane });
+    drawnInWeek[t.week] = (drawnInWeek[t.week] || 0) + 1;
+  });
+  // 진하기는 가격 순위로 나눈다. 가격 차이로 나누면 유난히 비싼 일정 하나 때문에 나머지가 모두 같은 색이 된다.
+  const ranked = [...new Set(bars.map(b => b.r.price))].sort((a, b) => a - b);
+  const depthOf = price => Math.round(ranked.length < 2 ? DEPTH_MAX : DEPTH_MAX - ranked.indexOf(price) / (ranked.length - 1) * (DEPTH_MAX - DEPTH_MIN));
+  const plainRange = r => rangeHtml(r).replace(/<[^>]+>/g, "");
+  const describe = r => `${nm(r.o)} → ${nm(r.d)} · ${plainRange(r)} · ${stayLabel(r)} · ${won(r.price)} · ${airlines(r)}`;
+
+  $("calendarHint").textContent = `날짜 아래 숫자는 ${group ? routeLabel(group.key) + " 노선에서 " : ""}그날 출발하는 가장 싼 왕복 가격(만원)입니다. 누르면 귀국일까지 범위가 표시됩니다. `
+    + `띠는 주마다 가장 싼 일정 ${WEEK_LANES}개이고, 색이 진할수록 쌉니다.`;
+
+  $("routes").innerHTML = `<button type="button" class="route-chip" data-route="" aria-pressed="${!group}"><b>전체</b><span class="min">모든 노선</span></button>` +
+    groups.map(g => `<button type="button" class="route-chip" data-route="${g.key}" aria-pressed="${g.key === selectedRoute}">
+      <b>${routeLabel(g.key)}</b><span class="min">${manWon(g.min)}만~</span></button>`).join("");
+
+  const at = months.indexOf(selectedMonth);
+  const navButton = (ym, label, arrow) => `<button type="button" class="month-nav" aria-label="${label}" ${ym ? `data-month="${ym}"` : "disabled"}>${arrow}</button>`;
+  // 한 주 안에 놓이는 조각의 위치(열)와 앞뒤로 이어지는지.
+  const piece = (t, weekStart) => {
+    const from = Math.max(t.dep, weekStart), to = Math.min(t.ret, weekStart + 6);
+    return { column: `${from - weekStart + 1} / span ${to - from + 1}`, cls: (t.dep < weekStart ? " more" : "") + (t.ret > weekStart + 6 ? " cut" : "") };
+  };
+  const touches = (t, weekStart) => t.dep <= weekStart + 6 && t.ret >= weekStart;
+
+  let html = `<div class="cal-nav">${navButton(months[at - 1], "이전 달", "‹")}<b>${year}년 ${month}월</b>${navButton(months[at + 1], "다음 달", "›")}
+      <span class="scale" aria-hidden="true">비쌈<i></i>쌈</span></div>
+    <div class="cal-head">${[..."일월화수목금토"].map(w => `<span>${w}</span>`).join("")}</div>`;
+  const pickedSpan = picked && span(picked);
+  for (let week = 0; week < weekCount; week++) {
+    const weekStart = week * 7;
+    html += `<div class="week-row" style="grid-template-rows:46px repeat(${WEEK_LANES}, 26px)">`;
+    // 고른 일정의 출발일~귀국일 범위. 날짜 칸과 띠 아래에 깔린다.
+    if (pickedSpan && touches(pickedSpan, weekStart)) {
+      const p = piece(pickedSpan, weekStart);
+      html += `<span class="pick${p.cls}" style="grid-column:${p.column}"></span>`;
+    }
+    for (let col = 0; col < 7; col++) {
+      const date = new Date(start); date.setDate(date.getDate() + weekStart + col);
+      const cls = (col === 0 || col === 6 ? " we" : "") + (date.getMonth() !== month - 1 || date < today ? " out" : "") + (+date === +today ? " today" : "");
+      const r = cheapestByDep[ymd(date)];
+      const fare = r ? `<button type="button" class="fare${r.price === monthLow ? " low" : ""}" data-trip="${tripKey(r)}" aria-pressed="${r === picked}" title="${describe(r)}">${manWon(r.price)}</button>` : "";
+      html += `<span class="d${cls}" style="grid-column:${col + 1}"><span>${date.getDate()}</span>${fare}</span>`;
+    }
+    bars.filter(b => touches(b, weekStart)).forEach(b => {
+      const p = piece(b, weekStart), depth = depthOf(b.r.price);
+      const name = group ? `${manWon(b.r.price)}만` : routeLabel(b.r.o + "-" + b.r.d);
+      const extra = group ? stayLabel(b.r) : `${manWon(b.r.price)}만`;
+      html += `<a class="bar${depth >= 55 ? " strong" : ""}${p.cls}" href="${naverUrl(b.r)}" target="_blank" rel="noopener"
+        style="grid-column:${p.column};grid-row:${b.lane + 2};--depth:${depth}%" title="${describe(b.r)}">${b.dep < weekStart ? "↳ " : ""}${name}<small>${extra}</small></a>`;
+    });
+    html += `</div>`;
+  }
+  html += picked
+    ? `<div class="cal-pick"><b>${nm(picked.o)} → ${nm(picked.d)}</b><span>${rangeHtml(picked)} · ${stayLabel(picked)}</span><span>${stopBadge(picked)}${airlines(picked)}</span>
+        <a href="${naverUrl(picked)}" target="_blank" rel="noopener"><b>${won(picked.price)}</b> · 네이버에서 보기 →</a></div>`
+    : `<div class="cal-pick hint">날짜 아래 가격을 누르면 그 일정의 출발일부터 귀국일까지가 표시됩니다.</div>`;
+  $("calendar").innerHTML = html;
+}
+
+// 노선 칩·도시 이름을 누르면 달력을 그 노선으로 바꾼다. '전체' 칩은 모든 노선으로 되돌린다.
+function onRoutePick(event) {
+  const button = event.target.closest("[data-route]");
+  if (!button) return;
+  selectedRoute = button.dataset.route || null; selectedMonth = null; selectedTrip = null;
+  renderResults();
+  if (button.classList.contains("city")) $("calendarTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+  else document.querySelector(".route-chip[aria-pressed=true]")?.focus({ preventScroll: true });
+}
+
+// 달력 안에서 ‹ › 를 누르면 이전·다음 달로 넘기고, 날짜의 가격을 누르면 그 일정의 범위를 표시한다(다시 누르면 해제).
+function onCalendarClick(event) {
+  const nav = event.target.closest(".month-nav[data-month]");
+  if (nav) {
+    const label = nav.getAttribute("aria-label");
+    selectedMonth = nav.dataset.month; selectedTrip = null;
+    renderResults();
+    (document.querySelector(`.month-nav[aria-label="${label}"]:not(:disabled)`) || document.querySelector(".month-nav:not(:disabled)"))?.focus({ preventScroll: true });
+    return;
+  }
+  const fare = event.target.closest(".fare");
+  if (!fare) return;
+  const key = fare.dataset.trip;
+  selectedTrip = selectedTrip === key ? null : key;
+  renderResults();
+  document.querySelector(`.fare[data-trip="${key}"]`)?.focus({ preventScroll: true });
 }
 
 // 가격 파일을 읽어 화면에 반영한다. 가져온 시각이 바뀌었으면 true.
@@ -504,6 +726,9 @@ async function load() {
 
 document.querySelectorAll("input[name=nights], input[name=weekend], #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
 $("months").addEventListener("change", onPeriodChange);
+$("routes").addEventListener("click", onRoutePick);
+$("dests").addEventListener("click", onRoutePick);
+$("calendar").addEventListener("click", onCalendarClick);
 $("refreshBtn").addEventListener("click", onRefreshClick);
 $("dialogKeep").addEventListener("click", () => $("refreshDialog").close());
 $("dialogCancel").addEventListener("click", () => $("refreshDialog").close());

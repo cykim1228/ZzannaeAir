@@ -60,7 +60,7 @@ def read_rows(resp, origin, dest):
 
 
 def fetch_route(page, origin, dest, wanted_days):
-    """한 노선의 추천일정을 열고, wanted_days(예: [3,4,5])의 출발일별 최저가를 모은다."""
+    """한 노선의 추천일정을 열고, wanted_days(예: [1,2,3,4,5]. 1은 당일치기)의 출발일별 최저가를 모은다."""
     collected = {}
 
     def on_response(resp):
@@ -102,6 +102,10 @@ def fetch_route(page, origin, dest, wanted_days):
                     break
                 buttons.nth(1 if target > current else 0).click(timeout=10000)
                 page.wait_for_timeout(900)
+            if int(spinner.get_attribute("aria-valuenow")) != target:
+                # 화면이 그 길이까지 내려가거나 올라가지 않으면 그 길이만 빼고 나머지는 계속 받는다.
+                print(f"  {origin}-{dest}: {target}일 일정은 화면에서 고를 수 없어 건너뜀")
+                continue
             if not wait_for(target):
                 raise RuntimeError(f"{target}일 일정 데이터가 오지 않음")
     finally:

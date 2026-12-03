@@ -2,9 +2,9 @@ name: 가격 가져오기
 
 on:
   schedule:
-    # 한국 시간 07:00, 19:00 (UTC 22:00, 10:00)
-    - cron: "0 22 * * *"
-    - cron: "0 10 * * *"
+    # 한국 시간 07:23, 19:23 (UTC 22:23, 10:23). 정각은 GitHub 쪽이 붐벼 실행이 밀리거나 빠질 수 있어 피한다
+    - cron: "23 22 * * *"
+    - cron: "23 10 * * *"
   workflow_dispatch:
 
 permissions:

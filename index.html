@@ -40,7 +40,14 @@
   h1 em { font-style: normal; color: var(--accent); }
   .lede { color: var(--sub); font-size: 13.5px; }
   .status { margin-top: 12px; display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 12.5px; }
+  .status { flex-wrap: wrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+  .dot.live { background: var(--accent); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .refresh { font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-left: 4px; padding: 6px 12px;
+             border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+  .refresh:hover:not(:disabled) { background: var(--accent-soft); }
+  .refresh:disabled { opacity: .5; cursor: default; }
 
   /* 조건 막대 */
   .filters { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -124,7 +131,10 @@
     <div class="brand"><span class="mark" aria-hidden="true">짠</span><span class="name">짠내항공</span></div>
     <h1>일본 왕복 항공권, <em>가장 싼 날</em>부터</h1>
     <div class="lede">인천·김포에서 출발하는 일본 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
-    <div class="status"><span class="dot"></span><span id="statusLine">가격을 불러오는 중…</span></div>
+    <div class="status">
+      <span class="dot" id="dot"></span><span id="statusLine">가격을 불러오는 중…</span>
+      <button class="refresh" id="refreshBtn" type="button">가격 새로 가져오기</button>
+    </div>
   </header>
 </div>
 
@@ -171,7 +181,7 @@
   <div class="hint">모든 노선을 통틀어 가격이 낮은 순서입니다.</div>
   <section class="rank" id="list"></section>
 
-  <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. 가격은 하루 두 번(오전 7시, 오후 7시경) 갱신됩니다.</div>
+  <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. '가격 새로 가져오기'를 누르면 서버가 약 4분 동안 새 가격을 가져옵니다.</div>
 </main>
 
 <script>
@@ -179,7 +189,7 @@ const $ = id => document.getElementById(id);
 const DEAL_THRESHOLD = 0.15, TOP_PER_DEST = 6;
 // 짠허브 아래(/zzannae-air)에서도, 단독 주소에서도 데이터 파일을 찾도록 현재 경로를 기준으로 잡는다.
 const BASE_PATH = location.pathname.replace(/\/?(index\.html)?$/, "/");
-let airportNames = {}, airlineNames = {}, allRows = [];
+let airportNames = {}, airlineNames = {}, allRows = [], fetchedAt = "", dataStatus = "";
 
 const won = n => n.toLocaleString("ko-KR") + "원";
 const nm = c => airportNames[c] || c;
@@ -291,24 +301,81 @@ function renderResults() {
       <span class="price">${won(r.price)}<small>${offText(r)}</small></span></a>`).join("");
 }
 
+// 가격 파일을 읽어 화면에 반영한다. 가져온 시각이 바뀌었으면 true.
+async function loadData() {
+  const res = await fetch(BASE_PATH + "data/flights.json", { cache: "no-store" });
+  if (!res.ok) throw new Error(res.status);
+  const data = await res.json();
+  const changed = data.fetched_at !== fetchedAt;
+  airportNames = data.airport_names; airlineNames = data.airline_names; fetchedAt = data.fetched_at;
+  allRows = data.rows.map(values => Object.fromEntries(data.columns.map((c, i) => [c, values[i]])));
+  dataStatus = `${data.fetched_at}에 가져온 가격 · 일정 ${allRows.length.toLocaleString("ko-KR")}건` +
+    (data.failed.length ? ` · 이번에 못 가져온 노선: ${data.failed.join(", ")}` : "");
+  renderResults();
+  return changed;
+}
+
+function setBusy(busy, message) {
+  $("refreshBtn").disabled = busy;
+  $("refreshBtn").textContent = busy ? "가져오는 중…" : "가격 새로 가져오기";
+  $("dot").className = "dot" + (busy ? " live" : "");
+  $("statusLine").textContent = message || dataStatus;
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const getStatus = async () => (await fetch(BASE_PATH + "api/status", { cache: "no-store" })).json();
+
+// 서버(GitHub Actions)가 가져오기를 끝내고, 새 가격 파일이 사이트에 반영될 때까지 기다린다.
+async function waitForNewData() {
+  const started = Date.now();
+  const elapsed = () => { const sec = Math.round((Date.now() - started) / 1000); return `${Math.floor(sec / 60)}분 ${sec % 60}초 경과`; };
+  let seenRunning = false;
+  while (Date.now() - started < 12 * 60 * 1000) {
+    await sleep(10000);
+    const status = await getStatus().catch(() => null);
+    if (!status || status.error) continue;
+    if (status.running) { seenRunning = true; setBusy(true, `서버가 새 가격을 가져오는 중입니다 (보통 4분) · ${elapsed()}`); continue; }
+    if (!seenRunning && Date.now() - started < 60000) continue;  // 실행이 목록에 뜨기 전
+    if (status.run && status.run.conclusion !== "success") return setBusy(false, "가져오기가 실패했습니다. 잠시 뒤 다시 시도해 주세요. 지금은 이전 가격을 보여줍니다.");
+    // 가져오기는 끝났고, 새 파일이 배포될 때까지 조금 더 기다린다.
+    setBusy(true, `새 가격을 사이트에 반영하는 중입니다 · ${elapsed()}`);
+    for (let i = 0; i < 18; i++) {
+      if (await loadData().catch(() => false)) return setBusy(false);
+      await sleep(10000);
+    }
+    return setBusy(false, "가져오기는 끝났는데 반영이 늦어지고 있습니다. 잠시 뒤 새로고침해 주세요.");
+  }
+  setBusy(false, "시간이 너무 오래 걸립니다. 잠시 뒤 새로고침해 주세요.");
+}
+
+async function requestRefresh() {
+  setBusy(true, "서버에 가져오기를 요청하는 중…");
+  try {
+    const res = await fetch(BASE_PATH + "api/refresh", { method: "POST" });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 202 || body.running) return waitForNewData();
+    setBusy(false, body.error || "요청에 실패했습니다.");
+  } catch (e) {
+    setBusy(false, "요청에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
+  }
+}
+
 async function load() {
   try {
-    const res = await fetch(BASE_PATH + "data/flights.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    airportNames = data.airport_names; airlineNames = data.airline_names;
-    allRows = data.rows.map(values => Object.fromEntries(data.columns.map((c, i) => [c, values[i]])));
-    $("statusLine").textContent = `${data.fetched_at}에 가져온 가격 · 일정 ${allRows.length.toLocaleString("ko-KR")}건` +
-      (data.failed.length ? ` · 이번에 못 가져온 노선: ${data.failed.join(", ")}` : "");
-    renderResults();
+    await loadData();
+    setBusy(false);
   } catch (e) {
     $("statusLine").textContent = "가격을 불러오지 못했습니다.";
     showEmpty("가격 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.");
   }
+  // 다른 곳에서 이미 가져오기를 시작했다면 이어서 진행 상황을 보여준다.
+  const status = await getStatus().catch(() => null);
+  if (status && status.running) { setBusy(true, "서버가 새 가격을 가져오는 중입니다 (보통 4분)"); waitForNewData(); }
 }
 
 document.querySelectorAll("input[name=nights], input[name=weekend], #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
 $("months").addEventListener("change", onPeriodChange);
+$("refreshBtn").addEventListener("click", requestRefresh);
 load();
 </script>
 </body>

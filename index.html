@@ -123,7 +123,10 @@
   .hint { color: var(--color-text-secondary); font-size: 12.5px; margin-bottom: 12px; }
 
   /* 달력 — 한 달을 띄워 놓고 날짜마다 최저가를 적는다. 주마다 가장 싼 일정은 출발일부터 귀국일까지 형광펜처럼 긋는다. 쌀수록 진하다. */
-  .routes { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+  /* 오른쪽 끝을 흐리게 해서 옆으로 더 있다는 걸 알린다 */
+  .routes { display: flex; gap: 8px; overflow-x: auto; padding: 2px 32px 10px 2px; scrollbar-width: none;
+            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  @media (pointer: coarse) { .refresh { height: 40px; } }
   .routes::-webkit-scrollbar { display: none; }
   .route-chip { font: inherit; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
                 border: 1px solid var(--color-border-emphasized); border-radius: var(--radius-full); background: var(--color-background-card); color: var(--color-text-primary); }
@@ -475,7 +478,7 @@ function renderResults() {
   const sorted = [...rows].sort((a, b) => a.price - b.price);
   const best = sorted[0], dealCount = rows.filter(isDeal).length;
   $("summary").innerHTML = `
-    <a class="stat hero" href="${naverUrl(best)}" target="_blank" rel="noopener">
+    <a class="stat hero" href="${naverUrl(best)}" target="_blank" rel="noopener noreferrer">
       <div class="label">지금 가장 싼 일정</div>
       <div class="value">${won(best.price)}</div>
       <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${stayLabel(best)} · ${airlines(best)}</div>
@@ -492,13 +495,13 @@ function renderResults() {
         <div><div class="from">${nm(o)} 출발</div><button type="button" class="city" data-route="${g.key}" title="달력에서 보기">${nm(d)}</button></div>
         <div class="min"><b>${won(g.min)}</b><div>평균 ${won(Math.round(g.avg))}</div></div>
       </div>` +
-      g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener">
+      g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer">
         <span class="when">${rangeHtml(r)}</span><span class="price">${won(r.price)}</span>
         <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
       `</article>`;
   }).join("");
 
-  $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener">
+  $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer">
       <span class="n">${i + 1}</span><span class="route">${nm(r.o)} → ${nm(r.d)}</span>
       <span class="when">${rangeHtml(r)}</span>
       <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}</span>
@@ -611,14 +614,14 @@ function renderCalendar(groups) {
       const p = piece(b, weekStart), depth = depthOf(b.r.price);
       const name = group ? `${manWon(b.r.price)}만` : routeLabel(b.r.o + "-" + b.r.d);
       const extra = group ? stayLabel(b.r) : `${manWon(b.r.price)}만`;
-      html += `<a class="bar${depth >= 55 ? " strong" : ""}${p.cls}" href="${naverUrl(b.r)}" target="_blank" rel="noopener"
+      html += `<a class="bar${depth >= 55 ? " strong" : ""}${p.cls}" href="${naverUrl(b.r)}" target="_blank" rel="noopener noreferrer"
         style="grid-column:${p.column};grid-row:${b.lane + 2};--depth:${depth}%" title="${describe(b.r)}">${b.dep < weekStart ? "↳ " : ""}${name}<small>${extra}</small></a>`;
     });
     html += `</div>`;
   }
   html += picked
     ? `<div class="cal-pick"><b>${nm(picked.o)} → ${nm(picked.d)}</b><span>${rangeHtml(picked)} · ${stayLabel(picked)}</span><span>${stopBadge(picked)}${airlines(picked)}</span>
-        <a href="${naverUrl(picked)}" target="_blank" rel="noopener"><b>${won(picked.price)}</b> · 네이버에서 보기 →</a></div>`
+        <a href="${naverUrl(picked)}" target="_blank" rel="noopener noreferrer"><b>${won(picked.price)}</b> · 네이버에서 보기 →</a></div>`
     : `<div class="cal-pick hint">날짜 아래 가격을 누르면 그 일정의 출발일부터 귀국일까지가 표시됩니다.</div>`;
   $("calendar").innerHTML = html;
 }

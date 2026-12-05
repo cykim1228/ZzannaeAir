@@ -25,15 +25,15 @@
 <style>
   /* 디자인 토큰. 이름과 값은 Astryx(https://github.com/meta/astryx)의 neutral 테마를 따르고, 짠허브·짠딜과 같은 것을 쓴다.
      Astryx 컴포넌트는 React 19가 있어야 해서, 빌드 없는 이 화면은 토큰과 생김새만 빌려 쓴다.
-     파랑(--color-blue)은 짠내항공의 색으로, 주말과 싼 가격처럼 눈에 띄어야 하는 값에만 쓴다. 버튼과 선택 표시는 검정(--color-accent)이다. */
+     강조색(--color-accent)은 짠내항공의 색인 파랑이다. 짠짠 서비스는 저마다 한 가지 색을 쓴다 — 모여락 코랄, 짠내항공 파랑, 미픽 바이올렛, 짠딜 초록. */
   :root {
     color-scheme: light dark;
     --color-background-body: #f5f2ec; --color-background-card: #ffffff; --color-background-muted: #ebe8e1;
     --color-text-primary: #000000; --color-text-secondary: #474747; --color-text-disabled: #919191;
-    --color-accent: #1b1b1b; --color-on-accent: #ffffff;
+    --color-accent: #1f6fe5; --color-on-accent: #ffffff;
     --color-neutral: #0000000f; --color-overlay-hover: #0000000d;
     --color-border: #00000014; --color-border-emphasized: #d4d4d4;
-    --color-blue: #0074e2; --color-on-blue: #ffffff; --color-background-blue: #b9d7ff;
+    --color-blue: #1f6fe5; --color-on-blue: #ffffff; --color-background-blue: #b9d7ff;
     --color-text-success: #2f7d33; --color-text-error: #c0262c;
     --color-background-yellow: #fae19e; --color-text-yellow: #4b3900;
     --radius-inner: .375rem; --radius-element: .625rem; --radius-container: .75rem; --radius-card: 1.25rem; --radius-full: 9999px;
@@ -45,10 +45,10 @@
     :root {
       --color-background-body: #1b1b1b; --color-background-card: #262626; --color-background-muted: #303030;
       --color-text-primary: #ffffff; --color-text-secondary: #b9b9b9; --color-text-disabled: #777777;
-      --color-accent: #f1f1f1; --color-on-accent: #111111;
+      --color-accent: #73a7ff; --color-on-accent: #0c1424;
       --color-neutral: #ffffff1a; --color-overlay-hover: #ffffff0d;
       --color-border: #ffffff1a; --color-border-emphasized: #525252;
-      --color-blue: #6d9cfe; --color-on-blue: #111111; --color-background-blue: #253c5a;
+      --color-blue: #73a7ff; --color-on-blue: #0c1424; --color-background-blue: #253c5a;
       --color-text-success: #90ca90; --color-text-error: #ffaea7;
       --color-background-yellow: #453a1c; --color-text-yellow: #eec448;
       --shadow-low: 0 2px 4px rgb(0 0 0 / 25%), 0 4px 8px rgb(0 0 0 / 40%), inset 0 0 0 1px rgb(255 255 255 / 8%);
@@ -73,7 +73,7 @@
   .brand .name { font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
   /* 제목: 가는 글씨에 굵은 글씨로 힘을 준다 */
   h1 { font-size: 32px; line-height: 1.25; margin: 22px 0 8px; letter-spacing: -.03em; font-weight: 400; }
-  h1 em { font-style: normal; font-weight: 700; }
+  h1 em { font-style: normal; font-weight: 700; color: var(--color-accent); }
   .lede { color: var(--color-text-secondary); font-size: 14.5px; }
   .status { margin-top: 12px; display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 12.5px; }
   .status { flex-wrap: wrap; }
@@ -104,6 +104,11 @@
   .range[hidden] { display: none; }
   select, input[type=date] { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--color-border-emphasized); border-radius: var(--radius-element);
                              background: var(--color-background-card); color: var(--color-text-primary); color-scheme: light dark; }
+
+  /* 구역 바로가기 */
+  .jump { display: inline-flex; gap: 4px; margin-left: auto; }
+  .jump a { padding: 6px 12px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+  .jump a:hover { background: var(--color-overlay-hover); color: var(--color-text-primary); }
 
   /* 요약 */
   .summary { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-top: 18px; }
@@ -224,7 +229,7 @@
   /* 짠짠 서비스 사이트맵 */
   .site-footer { border-top: 1px solid var(--color-border); padding: 32px 0 40px; text-align: center; }
   .foot-title { margin: 0; font-weight: 600; font-size: 15px; }
-  .foot-title em { font-style: normal; font-weight: 700; }
+  .foot-title em { font-style: normal; font-weight: 700; color: var(--color-accent); }
   .foot-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--color-text-secondary); }
   .foot-links { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .foot-links a { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px;
@@ -236,7 +241,17 @@
 
   @media (max-width: 720px) {
     h1 { font-size: 26px; }
-    .summary { grid-template-columns: 1fr; }
+    /* 조건 막대가 여러 줄로 접히면 화면을 따라다니며 목록을 가린다. 한 줄로 두고 옆으로 민다. */
+    .filter-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: 2px; padding-bottom: 2px; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .field { flex-wrap: nowrap; flex: none; }
+    .jump { margin-left: 0; flex: none; }
+    h2 { scroll-margin-top: 76px; }
+    /* 요약 세 장을 세로로 쌓으면 달력이 한 화면 아래로 밀린다. 가장 싼 일정만 크게, 나머지 둘은 나란히 둔다. */
+    .summary { grid-template-columns: 1fr 1fr; gap: 10px; }
+    a.stat.hero { grid-column: 1 / -1; }
+    .stat { padding: 14px 16px; }
+    .stat:not(.hero) .value { font-size: 20px; }
     .rank a { grid-template-columns: 26px 1fr auto; }
     .rank .when, .rank .meta { grid-column: 2; }
     .rank .price { grid-row: 1 / span 3; grid-column: 3; }
@@ -299,6 +314,9 @@
     <div class="field">
       <div class="seg"><label><input type="checkbox" id="direct">직항만</label></div>
     </div>
+    <nav class="jump" aria-label="구역 바로가기">
+      <a href="#calendarTitle">달력</a><a href="#destsTitle">도시별</a><a href="#rankTitle">전체 순위</a>
+    </nav>
   </div>
 </div>
 
@@ -310,11 +328,11 @@
   <div class="routes" id="routes" role="group" aria-label="노선 고르기"></div>
   <section class="cal" id="calendar"></section>
 
-  <h2>도시별 가장 싼 일정</h2>
+  <h2 id="destsTitle">도시별 가장 싼 일정</h2>
   <div class="hint">도시 이름을 누르면 위 달력이 그 노선으로 바뀝니다. 일정을 누르면 네이버 항공권 검색 결과가 열립니다. 초록색은 그 노선의 조건 내 평균보다 15% 이상 싼 일정이고, 파란 날짜는 주말입니다.</div>
   <section class="dests" id="dests"></section>
 
-  <h2>전체에서 가장 싼 30개</h2>
+  <h2 id="rankTitle">전체에서 가장 싼 30개</h2>
   <div class="hint">모든 노선을 통틀어 가격이 낮은 순서입니다.</div>
   <section class="rank" id="list"></section>
 

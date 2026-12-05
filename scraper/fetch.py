@@ -14,7 +14,7 @@ import watch
 from progress import ProgressReporter
 
 DATA_PATH = os.path.join(watch.ROOT, "data", "flights.json")
-COLUMNS = ["o", "d", "dep", "ret", "price", "days", "air", "stops"]
+COLUMNS = ["o", "d", "dep", "ret", "price", "days", "air", "stops", "dur"]
 KST = timezone(timedelta(hours=9))
 
 
@@ -53,9 +53,10 @@ def main():
         "fetched_at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
         "failed": failed,
         "airport_names": watch.AIRPORT_NAMES,
+        "airport_countries": watch.AIRPORT_COUNTRIES,
         "airline_names": watch.AIRLINE_NAMES,
         "columns": COLUMNS,
-        "rows": [[r[c] for c in COLUMNS] for r in rows + kept],
+        "rows": [[r.get(c) for c in COLUMNS] for r in rows + kept],
     }
     os.makedirs(os.path.dirname(DATA_PATH), exist_ok=True)
     with open(DATA_PATH, "w", encoding="utf-8") as f:

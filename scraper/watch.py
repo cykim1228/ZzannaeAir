@@ -18,12 +18,28 @@ AIRPORT_NAMES = {
     "NGO": "나고야", "CTS": "삿포로", "OKA": "오키나와", "KOJ": "가고시마", "KMJ": "구마모토",
     "HIJ": "히로시마", "OKJ": "오카야마", "TAK": "다카마쓰", "MYJ": "마쓰야마", "YGJ": "요나고",
     "FSZ": "시즈오카", "KKJ": "기타큐슈",
+    "DAD": "다낭", "CXR": "나트랑", "PQC": "푸꾸옥", "HAN": "하노이", "SGN": "호찌민",
+    "PVG": "상하이(푸둥)", "SHA": "상하이(훙차오)", "TAO": "칭다오", "PEK": "베이징", "DYG": "장자제",
+    "TPE": "타이베이(타오위안)", "TSA": "타이베이(쑹산)", "KHH": "가오슝",
+}
+# 도착 공항이 속한 나라. 화면의 '여행지' 조건이 이 값으로 거른다. 여기 없는 공항은 일본으로 본다.
+AIRPORT_COUNTRIES = {
+    "DAD": "베트남", "CXR": "베트남", "PQC": "베트남", "HAN": "베트남", "SGN": "베트남",
+    "PVG": "중국", "SHA": "중국", "TAO": "중국", "PEK": "중국", "DYG": "중국",
+    "TPE": "대만", "TSA": "대만", "KHH": "대만",
 }
 AIRLINE_NAMES = {
     "KE": "대한항공", "OZ": "아시아나", "7C": "제주항공", "TW": "티웨이", "LJ": "진에어",
     "BX": "에어부산", "RS": "에어서울", "ZE": "이스타", "YP": "에어프레미아", "RF": "에어로케이",
     "MM": "피치", "ZG": "집에어", "JL": "일본항공", "NH": "ANA", "GK": "젯스타재팬",
     "ET": "에티오피아항공", "NQ": "에어재팬", "IJ": "스프링재팬",
+    "VN": "베트남항공", "VJ": "비엣젯", "QH": "뱀부항공",
+    "CA": "중국국제항공", "MU": "중국동방항공", "CZ": "중국남방항공", "FM": "상하이항공", "HO": "길상항공",
+    "9C": "춘추항공", "SC": "산둥항공", "MF": "샤먼항공", "ZH": "선전항공", "HU": "하이난항공",
+    "CI": "중화항공", "BR": "에바항공", "IT": "타이거에어", "JX": "스타럭스",
+    "3U": "쓰촨항공", "UO": "홍콩익스프레스", "NX": "에어마카오", "WE": "파라타항공",
+    "TR": "스쿠트", "QW": "칭다오항공", "9G": "선푸꾸옥항공", "CX": "캐세이퍼시픽", "HX": "홍콩항공",
+    "GS": "톈진항공", "JH": "후지드림", "NU": "일본트랜스오션", "HD": "에어두",
 }
 KOREAN_WEEKDAYS = "월화수목금토일"
 BASE_TRIP_DAYS = 4  # 처음 여는 검색의 일정 길이(3박 4일). 추천일정 화면이 이 길이로 시작한다.
@@ -56,6 +72,8 @@ def read_rows(resp, origin, dest):
             "o": origin, "d": dest, "dep": item["departureDate"], "ret": item["returnDate"],
             "price": item["minPrice"], "days": item.get("tripDays") or trip_days,
             "air": item.get("airlineCodes") or [], "stops": item.get("stops"),
+            # 편도 소요 시간(분). 네이버가 초 단위로 준다. 출발·도착 시각은 이 화면에 없다.
+            "dur": round(item["duration"] / 60) if item.get("duration") else None,
         })
     return trip_days, rows
 

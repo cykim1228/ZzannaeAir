@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>짠내항공 — 일본 왕복 항공권 최저가</title>
+<title>짠내항공 — 일본·베트남·중국·대만 왕복 항공권 최저가</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="인천·김포 출발 일본 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
+<meta name="description" content="인천·김포 출발 일본·베트남·중국·대만 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="짠내항공">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="짠내항공 — 일본 왕복 항공권 최저가">
-<meta property="og:description" content="인천·김포 출발 일본 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
+<meta property="og:title" content="짠내항공 — 일본·베트남·중국·대만 왕복 항공권 최저가">
+<meta property="og:description" content="인천·김포 출발 일본·베트남·중국·대만 왕복 항공권을 가장 싼 일정부터 보여줍니다.">
 <meta property="og:url" content="https://zzanzzan.vercel.app/zzannae-air/">
 <meta property="og:image" content="https://zzanzzan.vercel.app/zzannae-air/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="짠내항공 — 일본 왕복 항공권 최저가">
+<meta property="og:image:alt" content="짠내항공 — 일본·베트남·중국·대만 왕복 항공권 최저가">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -288,8 +288,8 @@
       <div class="brand"><img class="logo" src="logo.svg" alt="" width="32" height="32"><span class="name">짠내항공</span></div>
       <a class="others" href="https://zzanzzan.vercel.app/">짠짠의 다른 서비스 <span aria-hidden="true">→</span></a>
     </div>
-    <h1>일본 왕복 항공권, <em>가장 싼 날</em>부터</h1>
-    <div class="lede">인천·김포에서 출발하는 일본 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
+    <h1>가까운 해외 왕복 항공권, <em>가장 싼 날</em>부터</h1>
+    <div class="lede">인천·김포에서 출발하는 일본·베트남·중국·대만 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
     <div class="status">
       <span class="dot" id="dot"></span><span id="statusLine">가격을 불러오는 중…</span>
       <button class="refresh" id="refreshBtn" type="button">가격 새로 가져오기</button>
@@ -308,6 +308,15 @@
         <label><input type="radio" name="origin" value="" checked>전체</label>
         <label><input type="radio" name="origin" value="ICN">인천</label>
         <label><input type="radio" name="origin" value="GMP">김포</label>
+      </div>
+    </div>
+    <div class="field"><span class="title">여행지</span>
+      <div class="seg">
+        <label><input type="radio" name="country" value="" checked>전체</label>
+        <label><input type="radio" name="country" value="일본">일본</label>
+        <label><input type="radio" name="country" value="베트남">베트남</label>
+        <label><input type="radio" name="country" value="중국">중국</label>
+        <label><input type="radio" name="country" value="대만">대만</label>
       </div>
     </div>
     <div class="field"><span class="title">숙박</span>
@@ -342,7 +351,7 @@
     <div class="field"><span class="title">항공사</span>
       <div class="seg">
         <label><input type="radio" name="carrier" value="" checked>전체</label>
-        <label title="대한항공·아시아나·일본항공·전일본공수처럼 위탁 수하물이 기본으로 들어가는 항공사"><input type="radio" name="carrier" value="fsc">대형</label>
+        <label title="대한항공·아시아나와 각 나라 국적 대형 항공사처럼 위탁 수하물이 기본으로 들어가는 항공사"><input type="radio" name="carrier" value="fsc">대형</label>
         <label title="저비용 항공사. 위탁 수하물이 따로인 운임이 많습니다"><input type="radio" name="carrier" value="lcc">저비용</label>
       </div>
     </div>
@@ -376,7 +385,7 @@
   <div class="hint">모든 노선을 통틀어 가격이 낮은 순서입니다.</div>
   <section class="rank" id="list"></section>
 
-  <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. '가격 새로 가져오기'를 누르면 서버가 약 4분 동안 새 가격을 가져옵니다.</div>
+  <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. '가격 새로 가져오기'를 누르면 서버가 약 8분 동안 새 가격을 가져옵니다.</div>
 </main>
 
 <!-- 짠짠 서비스 사이트맵: 짠허브와 형제 서비스로 가는 길 -->
@@ -387,7 +396,7 @@
     <ul class="foot-links">
       <li><a href="https://zzanzzan.vercel.app/"><b>짠허브</b><span>짠짠 서비스 모음</span></a></li>
       <li><a href="https://zzanzzan.vercel.app/moyeorock"><b>모여락</b><span>약속 잡기</span></a></li>
-      <li><a href="https://zzanzzan.vercel.app/zzannae-air/"><b>짠내항공</b><span>일본 항공권 최저가</span></a></li>
+      <li><a href="https://zzanzzan.vercel.app/zzannae-air/"><b>짠내항공</b><span>가까운 해외 항공권 최저가</span></a></li>
       <li><a href="https://zzanzzan.vercel.app/meepick"><b>미픽</b><span>보드게임 기록</span></a></li>
       <li><a href="https://zzanzzan.vercel.app/zzandeal/"><b>짠딜</b><span>핫딜 모아 보기</span></a></li>
     </ul>
@@ -408,7 +417,7 @@
   </div>
   <div id="dialogStepConfirm" hidden>
     <h3>정말 새로 가져올까요?</h3>
-    <p>서버가 약 4분 동안 17개 노선을 다시 조회합니다. 끝날 때까지 다른 사람도 새로 가져올 수 없어요.</p>
+    <p>서버가 약 8분 동안 30개 노선을 다시 조회합니다. 끝날 때까지 다른 사람도 새로 가져올 수 없어요.</p>
     <div class="dialog-actions">
       <button type="button" class="dialog-btn primary" id="dialogCancel">취소</button>
       <button type="button" class="dialog-btn danger" id="dialogRun">네, 가져올게요</button>
@@ -421,16 +430,20 @@ const $ = id => document.getElementById(id);
 const DEAL_THRESHOLD = 0.15, TOP_PER_DEST = 6;
 // 짠허브 아래(/zzannae-air)에서도, 단독 주소에서도 데이터 파일을 찾도록 현재 경로를 기준으로 잡는다.
 const BASE_PATH = location.pathname.replace(/\/?(index\.html)?$/, "/");
-let airportNames = {}, airlineNames = {}, allRows = [], fetchedAt = "", dataStatus = "";
+let airportNames = {}, airportCountries = {}, airlineNames = {}, allRows = [], fetchedAt = "", dataStatus = "";
 
 const won = n => n.toLocaleString("ko-KR") + "원";
 const nm = c => airportNames[c] || c;
+// 도착 공항의 나라. 데이터에 나라가 적히지 않은 공항은 일본이다(처음부터 있던 노선).
+const countryOf = r => airportCountries[r.d] || "일본";
 const toDate = s => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
 const dayHtml = s => { const d = toDate(s), w = d.getDay(); const t = `${d.getMonth() + 1}/${d.getDate()}(${"일월화수목금토"[w]})`; return w === 0 || w === 6 ? `<span class="we">${t}</span>` : t; };
 const rangeHtml = r => `${dayHtml(r.dep)} – ${dayHtml(r.ret)}`;
 const naverUrl = r => `https://flight.naver.com/flights/international/${r.o}-${r.d}-${r.dep}/${r.d}-${r.o}-${r.ret}?adult=1&fareType=Y`;
 const airlines = r => (r.air || []).map(c => airlineNames[c] || c).join(" · ");
 const stayLabel = r => r.days === 1 ? "당일치기" : `${r.days - 1}박`;
+// 편도 소요 시간. 경유 노선은 갈아타며 기다리는 시간까지 들어간 값이다. 예전에 가져온 가격에는 없다.
+const durText = r => { if (!r.dur) return ""; const h = Math.floor(r.dur / 60), m = r.dur % 60; return ` · 편도 ${h ? h + "시간" : ""}${h && m ? " " : ""}${m ? m + "분" : ""}`; };
 const stopBadge = r => r.stops === 0 ? "" : `<span class="badge stop">경유</span>`;
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseIso = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -467,17 +480,19 @@ function onPeriodChange() {
 }
 
 // 위탁 수하물이 기본 운임에 들어가는 대형 항공사. 여기 없는 곳은 저비용 항공사로 본다.
-const FULL_SERVICE = new Set(["KE", "OZ", "JL", "NH", "ET"]);
+const FULL_SERVICE = new Set(["KE", "OZ", "JL", "NH", "ET", "VN", "CA", "MU", "CZ", "FM", "MF", "ZH", "HU", "SC", "3U", "CI", "BR", "JX"]);
 const FAV_KEY = "zzannaeair.favorites";
 let favorites = (() => { try { const v = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } })();
 const checkedValue = name => document.querySelector(`input[name=${name}]:checked`).value;
 
 /* 고른 조건을 주소 뒤에 붙여 둔다. 그 주소를 보내거나 즐겨찾기하면 같은 조건으로 열린다. 기본값과 같은 것은 적지 않는다. */
 const DEFAULT_NIGHTS = "2,3,4";
+const COUNTRY_CODES = { "일본": "jp", "베트남": "vn", "중국": "cn", "대만": "tw" };   // 주소에 적는 여행지 이름
 function writeUrl() {
   const q = new URLSearchParams();
   const nights = [...document.querySelectorAll("input[name=nights]:checked")].map(i => i.value).join(",");
   if (checkedValue("origin")) q.set("from", checkedValue("origin"));
+  if (checkedValue("country")) q.set("to", COUNTRY_CODES[checkedValue("country")]);
   if (nights !== DEFAULT_NIGHTS) q.set("nights", nights);
   if (checkedValue("weekend") === "weekend") q.set("weekend", "1");
   if ($("months").value === "custom") { if ($("fromDate").value) q.set("start", $("fromDate").value); if ($("toDate").value) q.set("end", $("toDate").value); }
@@ -493,6 +508,8 @@ function readUrl() {
   const q = new URLSearchParams(location.search);
   const check = (name, value) => { const el = document.querySelector(`input[name=${name}][value="${value}"]`); if (el) el.checked = true; };
   if (["ICN", "GMP"].includes(q.get("from"))) check("origin", q.get("from"));
+  const toCountry = Object.keys(COUNTRY_CODES).find(name => COUNTRY_CODES[name] === q.get("to"));
+  if (toCountry) check("country", toCountry);
   if (q.has("nights")) { const want = q.get("nights").split(","); document.querySelectorAll("input[name=nights]").forEach(i => { i.checked = want.includes(i.value); }); }
   if (q.get("weekend") === "1") check("weekend", "weekend");
   const iso = /^\d{4}-\d{2}-\d{2}$/;
@@ -507,7 +524,7 @@ function readUrl() {
 }
 
 function filteredRows() {
-  const origin = checkedValue("origin"), carrier = checkedValue("carrier");
+  const origin = checkedValue("origin"), carrier = checkedValue("carrier"), country = checkedValue("country");
   const budget = $("budget").value ? +$("budget").value : Infinity;
   const days = new Set([...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value + 1));
   const weekendOnly = document.querySelector("input[name=weekend]:checked").value === "weekend";
@@ -517,6 +534,7 @@ function filteredRows() {
     if (!days.has(r.days)) return false;
     if (directOnly && r.stops !== 0) return false;
     if (origin && r.o !== origin) return false;
+    if (country && countryOf(r) !== country) return false;
     if (r.price > budget) return false;
     if (carrier && (r.air || []).every(c => FULL_SERVICE.has(c)) !== (carrier === "fsc")) return false;
     const dep = toDate(r.dep);
@@ -539,6 +557,8 @@ function renderResults() {
   writeUrl();
   if (!rows.length) {
     // 고른 숙박 길이의 가격을 아직 한 번도 가져오지 않은 경우(예: 새로 생긴 당일치기·1박)는 따로 알려준다.
+    const country = checkedValue("country");
+    if (country && !allRows.some(r => countryOf(r) === country)) return showEmpty(`${country} 노선의 가격은 아직 가져오지 않았습니다. '가격 새로 가져오기'를 눌러 주세요.`);
     const fetched = new Set(allRows.map(r => r.days));
     const wanted = [...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value + 1);
     return showEmpty(wanted.length && !wanted.some(n => fetched.has(n))
@@ -568,7 +588,7 @@ function renderResults() {
     <a class="stat hero" href="${naverUrl(best)}" target="_blank" rel="noopener noreferrer">
       <div class="label">지금 가장 싼 일정</div>
       <div class="value">${won(best.price)}</div>
-      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${stayLabel(best)} · ${airlines(best)}</div>
+      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${stayLabel(best)} · ${airlines(best)}${durText(best)}</div>
     </a>
     <div class="stat"><div class="label">조건에 맞는 일정</div><div class="value">${rows.length.toLocaleString("ko-KR")}개</div><div class="detail">${groups.length}개 노선</div></div>
     <div class="stat"><div class="label">평균보다 15% 이상 싼 일정</div><div class="value">${dealCount.toLocaleString("ko-KR")}개</div><div class="detail">노선별 조건 내 평균 기준</div></div>`;
@@ -584,14 +604,14 @@ function renderResults() {
       </div>` +
       g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer">
         <span class="when">${rangeHtml(r)}</span><span class="price">${won(r.price)}</span>
-        <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
+        <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}${durText(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
       `</article>`;
   }).join("");
 
   $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer">
       <span class="n">${i + 1}</span><span class="route">${nm(r.o)} → ${nm(r.d)}</span>
       <span class="when">${rangeHtml(r)}</span>
-      <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}</span>
+      <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}${durText(r)}</span>
       <span class="price">${won(r.price)}<small>${offText(r)}</small></span></a>`).join("");
 }
 
@@ -708,7 +728,7 @@ function renderCalendar(groups) {
     html += `</div>`;
   }
   html += picked
-    ? `<div class="cal-pick"><b>${nm(picked.o)} → ${nm(picked.d)}</b><span>${rangeHtml(picked)} · ${stayLabel(picked)}</span><span>${stopBadge(picked)}${airlines(picked)}</span>
+    ? `<div class="cal-pick"><b>${nm(picked.o)} → ${nm(picked.d)}</b><span>${rangeHtml(picked)} · ${stayLabel(picked)}</span><span>${stopBadge(picked)}${airlines(picked)}${durText(picked)}</span>
         <a href="${naverUrl(picked)}" target="_blank" rel="noopener noreferrer"><b>${won(picked.price)}</b> · 네이버에서 보기 →</a></div>` + dayTripsHtml(picked, group)
     : `<div class="cal-pick hint">날짜 아래 가격을 누르면 그 일정의 출발일부터 귀국일까지가 표시됩니다.</div>`;
   $("calendar").innerHTML = html;
@@ -723,7 +743,7 @@ function dayTripsHtml(picked, group) {
   if (!others.length) return "";
   return `<div class="day-trips"><h3>${dayHtml(picked.dep)} 출발 ${group ? "다른 일정" : "다른 노선"}</h3>` + others.slice(0, DAY_TRIPS_MAX).map(r =>
     `<a href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer"><span>${group ? "" : `<b>${routeLabel(r.o + "-" + r.d)}</b> · `}${dayHtml(r.ret)} 귀국 · ${stayLabel(r)}</span>
-      <span class="dim">${stopBadge(r)}${airlines(r)}</span><b class="p">${won(r.price)}</b></a>`).join("") + `</div>`;
+      <span class="dim">${stopBadge(r)}${airlines(r)}${durText(r)}</span><b class="p">${won(r.price)}</b></a>`).join("") + `</div>`;
 }
 
 // 노선 칩·도시 이름을 누르면 달력을 그 노선으로 바꾼다. '전체' 칩은 모든 노선으로 되돌린다.
@@ -769,7 +789,7 @@ async function loadData() {
   if (!res.ok) throw new Error(res.status);
   const data = await res.json();
   const changed = data.fetched_at !== fetchedAt;
-  airportNames = data.airport_names; airlineNames = data.airline_names; fetchedAt = data.fetched_at;
+  airportNames = data.airport_names; airportCountries = data.airport_countries || {}; airlineNames = data.airline_names; fetchedAt = data.fetched_at;
   allRows = data.rows.map(values => Object.fromEntries(data.columns.map((c, i) => [c, values[i]])));
   dataStatus = `${data.fetched_at}에 가져온 가격 · 일정 ${allRows.length.toLocaleString("ko-KR")}건` +
     (data.failed.length ? ` · 이번에 못 가져온 노선: ${data.failed.join(", ")}` : "");
@@ -879,7 +899,7 @@ async function load() {
 }
 
 readUrl();
-document.querySelectorAll("input[name=nights], input[name=weekend], input[name=origin], input[name=carrier], #budget, #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
+document.querySelectorAll("input[name=nights], input[name=weekend], input[name=origin], input[name=country], input[name=carrier], #budget, #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
 $("months").addEventListener("change", onPeriodChange);
 $("routes").addEventListener("click", onRoutePick);
 $("dests").addEventListener("click", onRoutePick);

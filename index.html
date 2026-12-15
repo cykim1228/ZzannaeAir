@@ -142,6 +142,10 @@
   select, input[type=date] { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--color-border-emphasized); border-radius: var(--radius-element);
                              background: var(--color-background-card); color: var(--color-text-primary); }
 
+  /* 조건 접기: 넓은 화면에서는 판을 없는 셈 치고(display: contents) 조건을 한 줄에 늘어놓는다 */
+  .filter-panel { display: contents; }
+  .filter-toggle, .panel-done, .m-only { display: none; }
+
   /* 구역 바로가기 */
   .jump { display: inline-flex; gap: 4px; margin-left: auto; }
   .jump a { padding: 6px 12px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
@@ -296,11 +300,32 @@
 
   @media (max-width: 720px) {
     h1 { font-size: 26px; }
-    /* 조건 막대가 여러 줄로 접히면 화면을 따라다니며 목록을 가린다. 한 줄로 두고 옆으로 민다. */
-    .filter-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: 2px; padding-bottom: 2px; }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .field { flex-wrap: nowrap; flex: none; }
-    .jump { margin-left: 0; flex: none; }
+    /* 조건을 한 줄에 늘어놓으면 옆으로 한참 밀려나간다. 접어 두고 '조건' 버튼에 고른 것을 줄여 적은 뒤, 누르면 아래로 펼친다. */
+    .filters { padding: 8px 0; }
+    .filter-row { flex-wrap: wrap; gap: 8px; }
+    .filter-toggle { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; height: 38px; padding: 0 12px 0 14px; cursor: pointer;
+                     font: inherit; font-size: 13px; border: 1px solid var(--color-border-emphasized); border-radius: var(--radius-full);
+                     background: var(--color-background-card); color: var(--color-text-primary); }
+    .filter-toggle b, .filter-toggle svg { font-weight: 700; flex: none; }
+    .filter-toggle span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; color: var(--color-text-secondary); }
+    .filter-toggle i { flex: none; width: 7px; height: 7px; margin: -3px 2px 0 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--duration-fast); }
+    .filter-toggle[aria-expanded=true] { border-color: var(--color-accent); }
+    .filter-toggle[aria-expanded=true] i { margin-top: 3px; transform: rotate(-135deg); }
+    .jump { margin-left: 0; flex: none; gap: 0; }
+    .jump a { padding: 6px 8px; }
+    .filter-panel { display: none; }
+    .filter-panel.open { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 14px 12px; flex: 1 1 100%; order: 3;
+                         max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 4px; }
+    .m-only { display: inline; }
+    .field { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+    .field.wide, .field.period:has(.range:not([hidden])) { grid-column: 1 / -1; }
+    .seg { display: flex; }
+    .seg label { flex: 1 1 0; text-align: center; padding: 8px 4px; }
+    .field select { width: 100%; height: 38px; }
+    .range { flex-wrap: wrap; }
+    .range input { flex: 1 1 130px; min-width: 0; }
+    .panel-done { display: block; grid-column: 1 / -1; height: 44px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 0;
+                  border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); }
     h2 { scroll-margin-top: 76px; }
     /* 요약 세 장을 세로로 쌓으면 달력이 한 화면 아래로 밀린다. 가장 싼 일정만 크게, 나머지 둘은 나란히 둔다. */
     .summary { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -315,6 +340,14 @@
     .bar small { font-size: 10.5px; margin-left: 4px; }
     .week-row .d { padding: 5px 3px 0; }
     .fare { font-size: 11.5px; padding: 1px 3px; margin-left: -3px; }
+  }
+  /* 아주 좁은 화면(폭 380px 아래): 이름이 두 줄로 꺾이지 않게 위쪽 버튼과 바로가기를 줄인다 */
+  @media (max-width: 380px) {
+    .brand .name { white-space: nowrap; }
+    .others { padding: 0 12px; font-size: 12px; }
+    .filter-toggle { padding: 0 10px; }
+    .filter-toggle svg { display: none; }
+    .jump a { padding: 6px 5px; font-size: 12.5px; }
   }
 </style>
 </head>
@@ -346,6 +379,12 @@
 
 <div class="filters">
   <div class="wrap filter-row">
+    <!-- 좁은 화면에서는 조건을 접어 두고, 이 버튼으로 펼친다. 넓은 화면에서는 버튼 없이 늘 펼쳐 둔다. -->
+    <button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      <b>조건</b><span id="filterSummary"></span><i aria-hidden="true"></i>
+    </button>
+    <div class="filter-panel" id="filterPanel">
     <div class="field"><span class="title">출발</span>
       <div class="seg">
         <label><input type="radio" name="origin" value="" checked>전체</label>
@@ -353,7 +392,7 @@
         <label><input type="radio" name="origin" value="GMP">김포</label>
       </div>
     </div>
-    <div class="field"><span class="title">여행지</span>
+    <div class="field wide"><span class="title">여행지</span>
       <div class="seg">
         <label><input type="radio" name="country" value="" checked>전체</label>
         <label><input type="radio" name="country" value="일본">일본</label>
@@ -362,7 +401,7 @@
         <label><input type="radio" name="country" value="대만">대만</label>
       </div>
     </div>
-    <div class="field"><span class="title">숙박</span>
+    <div class="field wide"><span class="title">숙박</span>
       <div class="seg">
         <label><input type="checkbox" name="nights" value="0">당일치기</label>
         <label><input type="checkbox" name="nights" value="1">1박</label>
@@ -377,7 +416,7 @@
         <label><input type="radio" name="weekend" value="weekend">주말 포함</label>
       </div>
     </div>
-    <div class="field"><span class="title">출발일</span>
+    <div class="field period"><span class="title">출발일</span>
       <select id="months">
         <option value="1">앞으로 1개월</option><option value="2">앞으로 2개월</option>
         <option value="3" selected>앞으로 3개월</option><option value="6">앞으로 6개월</option>
@@ -388,7 +427,7 @@
         <input type="date" id="fromDate" aria-label="출발일 범위 시작"> – <input type="date" id="toDate" aria-label="출발일 범위 끝">
       </span>
     </div>
-    <div class="field">
+    <div class="field"><span class="title m-only">직항</span>
       <div class="seg"><label><input type="checkbox" id="direct">직항만</label></div>
     </div>
     <div class="field"><span class="title">항공사</span>
@@ -405,6 +444,8 @@
         <option value="250000">25만원 이하</option><option value="300000">30만원 이하</option>
         <option value="400000">40만원 이하</option><option value="500000">50만원 이하</option>
       </select>
+    </div>
+    <button type="button" class="panel-done" id="panelDone">결과 보기</button>
     </div>
     <nav class="jump" aria-label="구역 바로가기">
       <a href="#calendarTitle">달력</a><a href="#destsTitle">도시별</a><a href="#rankTitle">전체 순위</a>
@@ -598,7 +639,29 @@ function showEmpty(message) {
   $("list").innerHTML = `<div class="empty">${message}</div>`;
 }
 
+// '조건' 버튼에 적는 요약. 숙박·출발일은 늘 적고, 나머지는 기본값이 아닐 때만 적는다.
+function renderFilterSummary() {
+  const parts = [];
+  const label = (name) => document.querySelector(`input[name=${name}]:checked`).parentElement.textContent.trim();
+  if (checkedValue("origin")) parts.push(label("origin") + " 출발");
+  if (checkedValue("country")) parts.push(label("country"));
+  const nights = [...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value);
+  const contiguous = nights.length > 2 && nights[0] > 0 && nights.every((n, i) => !i || n === nights[i - 1] + 1);
+  parts.push(!nights.length ? "숙박 없음" : contiguous ? `${nights[0]}~${nights.at(-1)}박` : nights.map(n => n ? n + "박" : "당일").join("·"));
+  if (checkedValue("weekend") === "weekend") parts.push("주말 포함");
+  parts.push($("months").value === "custom" ? "날짜 지정" : $("months").selectedOptions[0].textContent.replace("앞으로 ", ""));
+  if ($("direct").checked) parts.push("직항");
+  if (checkedValue("carrier")) parts.push(label("carrier"));
+  if ($("budget").value) parts.push($("budget").selectedOptions[0].textContent);
+  $("filterSummary").textContent = parts.join(" · ");
+}
+function setFilterPanel(open) {
+  $("filterPanel").classList.toggle("open", open);
+  $("filterToggle").setAttribute("aria-expanded", String(open));
+}
+
 function renderResults() {
+  renderFilterSummary();
   if (!allRows.length) return showEmpty("아직 가져온 가격이 없습니다.");
   const rows = filteredRows();
   writeUrl();
@@ -946,12 +1009,16 @@ async function load() {
 }
 
 readUrl();
+renderFilterSummary();
 document.querySelectorAll("input[name=nights], input[name=weekend], input[name=origin], input[name=country], input[name=carrier], #budget, #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
 $("months").addEventListener("change", onPeriodChange);
 $("routes").addEventListener("click", onRoutePick);
 $("dests").addEventListener("click", onRoutePick);
 $("calendar").addEventListener("click", onCalendarClick);
 $("refreshBtn").addEventListener("click", onRefreshClick);
+$("filterToggle").addEventListener("click", () => setFilterPanel(!$("filterPanel").classList.contains("open")));
+$("panelDone").addEventListener("click", () => { setFilterPanel(false); $("filterToggle").focus({ preventScroll: true }); });
+document.querySelector(".jump").addEventListener("click", () => setFilterPanel(false));
 $("dialogKeep").addEventListener("click", () => $("refreshDialog").close());
 $("dialogCancel").addEventListener("click", () => $("refreshDialog").close());
 $("dialogInsist").addEventListener("click", () => { $("dialogStepNotice").hidden = true; $("dialogStepConfirm").hidden = false; });

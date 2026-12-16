@@ -26,12 +26,15 @@
     ["ICN", "TAO"],
     ["ICN", "PEK"],
     ["ICN", "DYG"],
+    ["ICN", "XMN"],
+    ["ICN", "LJG"],
     ["GMP", "SHA"],
     ["ICN", "TPE"],
     ["ICN", "KHH"],
     ["GMP", "TSA"]
   ],
-  "trip_days": [1, 2, 3, 4, 5],
+  "trip_days": [1, 2, 3, 4, 5, 6],
+  "sources": ["naver", "7C"],
   "delay_seconds": [4, 8],
   "headless": false,
   "hide_window": true

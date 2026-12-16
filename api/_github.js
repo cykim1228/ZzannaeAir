@@ -32,13 +32,26 @@ async function runProgress(headSha) {
   return { done: Number(match[1]), total: Number(match[2]), label: checks[0].output.summary || "" };
 }
 
-async function startRun() {
+// routes: ["ICN-NRT", ...]. 비우면 전체 노선을 가져온다.
+async function startRun(routes = []) {
   const res = await fetch(`${WORKFLOW_API}/dispatches`, {
     method: "POST",
     headers: { ...headers(), "Content-Type": "application/json" },
-    body: JSON.stringify({ ref: "main" }),
+    body: JSON.stringify({ ref: "main", inputs: { routes: routes.join(",") } }),
   });
   if (res.status !== 204) throw new Error(`GitHub 실행 요청 실패 (${res.status})`);
 }
 
-module.exports = { latestRun, runProgress, startRun, hasToken: () => Boolean(process.env.GITHUB_DISPATCH_TOKEN) };
+// 저장소에 올라간 가격 파일의 노선별 가져온 시각. 못 읽으면 null.
+async function routeFetchedAt() {
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/flights.json`, { headers: { "User-Agent": "zzannae-air" } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.route_fetched_at || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+module.exports = { routeFetchedAt, latestRun, runProgress, startRun, hasToken: () => Boolean(process.env.GITHUB_DISPATCH_TOKEN) };

@@ -20,12 +20,13 @@ AIRPORT_NAMES = {
     "FSZ": "시즈오카", "KKJ": "기타큐슈",
     "DAD": "다낭", "CXR": "나트랑", "PQC": "푸꾸옥", "HAN": "하노이", "SGN": "호찌민",
     "PVG": "상하이(푸둥)", "SHA": "상하이(훙차오)", "TAO": "칭다오", "PEK": "베이징", "DYG": "장자제",
+    "XMN": "샤먼", "LJG": "리장",
     "TPE": "타이베이(타오위안)", "TSA": "타이베이(쑹산)", "KHH": "가오슝",
 }
 # 도착 공항이 속한 나라. 화면의 '여행지' 조건이 이 값으로 거른다. 여기 없는 공항은 일본으로 본다.
 AIRPORT_COUNTRIES = {
     "DAD": "베트남", "CXR": "베트남", "PQC": "베트남", "HAN": "베트남", "SGN": "베트남",
-    "PVG": "중국", "SHA": "중국", "TAO": "중국", "PEK": "중국", "DYG": "중국",
+    "PVG": "중국", "SHA": "중국", "TAO": "중국", "PEK": "중국", "DYG": "중국", "XMN": "중국", "LJG": "중국",
     "TPE": "대만", "TSA": "대만", "KHH": "대만",
 }
 AIRLINE_NAMES = {
@@ -79,7 +80,7 @@ def read_rows(resp, origin, dest):
 
 
 def fetch_route(page, origin, dest, wanted_days):
-    """한 노선의 추천일정을 열고, wanted_days(예: [1,2,3,4,5]. 1은 당일치기)의 출발일별 최저가를 모은다."""
+    """한 노선의 추천일정을 열고, wanted_days(예: [1,2,3,4,5,6]. 1은 당일치기, 6은 5박)의 출발일별 최저가를 모은다."""
     collected = {}
 
     def on_response(resp):

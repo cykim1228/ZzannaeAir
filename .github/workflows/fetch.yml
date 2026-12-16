@@ -1,8 +1,14 @@
 name: 가격 가져오기
 
-# 사이트의 "가격 새로 가져오기" 버튼(api/refresh.js)이나 Actions 화면에서 수동으로 실행한다.
+# 사이트의 '검색' 버튼(api/refresh.js)이나 Actions 화면에서 수동으로 실행한다.
+# routes를 비우면 전체 노선, 적으면 그 노선만 가져온다. 나머지 노선은 이전 가격을 그대로 둔다.
 on:
   workflow_dispatch:
+    inputs:
+      routes:
+        description: "가져올 노선 (예: ICN-NRT,GMP-HND). 비우면 전체"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -15,9 +21,12 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
+      # 실행을 요청한 뒤 다른 실행이 가격을 올렸을 수 있어, 그 시점이 아닌 지금의 main을 받는다 (그 가격을 지우지 않도록).
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -30,7 +39,8 @@ jobs:
       - name: 가격 가져오기
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x1000x24" python scraper/fetch.py
+          ROUTES: ${{ inputs.routes }}
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x1000x24" python scraper/fetch.py --routes "$ROUTES"
 
       - name: 결과 올리기
         run: |

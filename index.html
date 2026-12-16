@@ -145,6 +145,10 @@
   /* 조건 접기: 넓은 화면에서는 판을 없는 셈 치고(display: contents) 조건을 한 줄에 늘어놓는다 */
   .filter-panel { display: contents; }
   .filter-toggle, .panel-done, .m-only { display: none; }
+  #city:disabled { opacity: .5; }
+  /* 노선마다 검색한 때. 오늘이 아니면 노랗게 */
+  .age { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+  .age.old { color: var(--color-text-yellow); background: color-mix(in srgb, var(--color-background-yellow) 70%, transparent); padding: 0 6px; border-radius: var(--radius-full); }
 
   /* 구역 바로가기 */
   .jump { display: inline-flex; gap: 4px; margin-left: auto; }
@@ -255,6 +259,15 @@
   .trip.deal .off { color: var(--color-text-success); font-weight: 700; }
   .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: var(--radius-full); background: var(--color-neutral); margin-right: 4px; }
   .badge.stop { color: var(--color-text-error); }
+  .badge.src { color: var(--color-blue); }
+  .offers { display: block; margin-top: 1px; font-size: 11px; color: var(--color-text-secondary); }
+  .offers b { color: var(--color-text-primary); font-weight: 700; }
+  /* 고른 일정을 다른 곳에서 열어 보는 링크 */
+  .compare { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--color-border); font-size: 12.5px; }
+  .compare span { color: var(--color-text-secondary); font-weight: 600; margin-right: 2px; }
+  .compare a { padding: 4px 10px; border-radius: var(--radius-full); background: var(--color-neutral); color: var(--color-text-primary); white-space: nowrap; }
+  .compare a:first-of-type { background: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
+  .compare a:hover { background: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
 
   /* 전체 순위 */
   .rank { background: var(--color-background-card); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-low); }
@@ -284,6 +297,10 @@
                 border: 0; background: var(--color-neutral); color: var(--color-text-primary); }
   .dialog-btn.primary { background: var(--color-accent); color: var(--color-on-accent); }
   .dialog-btn.danger { color: var(--color-text-error); }
+  .dialog-scope { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; padding: 12px 14px; font-size: 13.5px;
+                  border-radius: var(--radius-container); background: var(--color-background-muted); }
+  .dialog-scope dt { color: var(--color-text-secondary); font-weight: 600; white-space: nowrap; }
+  .dialog-scope dd { margin: 0; min-width: 0; }
 
   /* 짠짠 서비스 사이트맵 */
   .site-footer { border-top: 1px solid var(--color-border); padding: 32px 0 40px; text-align: center; }
@@ -368,6 +385,7 @@
     <div class="lede">인천·김포에서 출발하는 일본·베트남·중국·대만 왕복 항공권을 조건에 맞춰 싼 순서로 보여줍니다.</div>
     <div class="status">
       <span class="dot" id="dot"></span><span id="statusLine">가격을 불러오는 중…</span>
+      <!-- 지금 고른 출발·나라·도시의 노선 가격을 서버가 새로 가져온다 -->
       <button class="refresh" id="refreshBtn" type="button">가격 새로 가져오기</button>
     </div>
     <div class="progress" id="progress" hidden>
@@ -401,6 +419,10 @@
         <label><input type="radio" name="country" value="대만">대만</label>
       </div>
     </div>
+    <!-- 고른 나라의 도시. 나라가 '전체'면 모든 도시를 나라별로 묶어 보여주고, 도시를 고르면 나라도 따라 바뀐다. -->
+    <div class="field wide"><span class="title">도시</span>
+      <select id="city" aria-label="도시"><option value="">모든 도시</option></select>
+    </div>
     <div class="field wide"><span class="title">숙박</span>
       <div class="seg">
         <label><input type="checkbox" name="nights" value="0">당일치기</label>
@@ -408,6 +430,7 @@
         <label><input type="checkbox" name="nights" value="2" checked>2박</label>
         <label><input type="checkbox" name="nights" value="3" checked>3박</label>
         <label><input type="checkbox" name="nights" value="4" checked>4박</label>
+        <label><input type="checkbox" name="nights" value="5">5박</label>
       </div>
     </div>
     <div class="field"><span class="title">출발 요일</span>
@@ -464,7 +487,7 @@
   <section class="cal" id="calendar"></section>
 
   <h2 id="destsTitle">도시별 가장 싼 일정</h2>
-  <div class="hint">도시 이름을 누르면 위 달력이 그 노선으로 바뀝니다. 일정을 누르면 네이버 항공권 검색 결과가 열립니다. 초록색은 그 노선의 조건 내 평균보다 15% 이상 싼 일정이고, 파란 날짜는 주말입니다.</div>
+  <div class="hint">도시 이름을 누르면 위 달력이 그 노선으로 바뀝니다. 일정을 누르면 가장 싼 곳(네이버 항공권 또는 항공사 사이트)이 열립니다. 여러 곳에 가격이 있으면 「네이버 22.0만 · 제주항공 20.1만」처럼 나란히 적고, 가장 싼 곳을 굵게 표시합니다. 초록색은 그 노선의 조건 내 평균보다 15% 이상 싼 일정이고, 파란 날짜는 주말입니다.</div>
   <section class="dests" id="dests"></section>
 
   <div class="zz-spot" data-slot="middle" data-self="짠내항공"></div>
@@ -473,7 +496,7 @@
   <div class="hint">모든 노선을 통틀어 가격이 낮은 순서입니다.</div>
   <section class="rank" id="list"></section>
 
-  <div class="note">가격은 네이버 항공권이 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 특정 카드 조건의 할인가가 섞일 수 있습니다. 예약 전에 네이버에서 확인하세요. '가격 새로 가져오기'를 누르면 서버가 약 8분 동안 새 가격을 가져옵니다.</div>
+  <div class="note">가격은 네이버 항공권과 제주항공 공식 사이트가 최근 조회 결과로 보여주는 값이라 실제 예약 가능한 가격과 다를 수 있고, 네이버 가격에는 특정 카드 조건의 할인가가 섞일 수 있습니다. 제주항공 가격은 가는 편과 오는 편의 편도 최저가를 더한 값이고, 외국 출발 편은 그날 환율로 바꾼 값입니다. 구글 항공편·스카이스캐너는 자동 조회를 막아 두어서, 달력에서 일정을 고르면 나오는 '다른 곳과 비교' 링크로 확인하세요. 예약 전에 꼭 해당 사이트에서 확인하세요. 조건을 고르면 지금까지 쌓인 가격에서 바로 찾아 보여줍니다. '가격 새로 가져오기'를 누르면 고른 출발·나라·도시의 노선만 서버가 새로 가져오고(노선 하나에 약 30초), 나머지 노선은 마지막으로 가져온 날의 가격을 그대로 보여줍니다.</div>
 </main>
 
 <!-- 짠짠 서비스 사이트맵: 짠허브와 형제 서비스로 가는 길 -->
@@ -492,23 +515,25 @@
   </nav>
 </footer>
 
-<!-- 최근 24시간 안에 가져온 가격이 있을 때 '가격 새로 가져오기'를 누르면 뜨는 안내 -->
+
+<!-- '가격 새로 가져오기'를 누르면 뜨는 안내. 고른 범위의 노선을 모두 최근 24시간 안에 가져왔으면 '충분히 최신' 안내부터, 아니면 바로 확인 단계를 보여준다. -->
 <dialog class="confirm" id="refreshDialog" aria-labelledby="dialogTitle">
   <div id="dialogStepNotice">
     <h3 id="dialogTitle">지금 가격도 충분히 최신이에요</h3>
     <p><b id="dialogAge"></b>에 가져온 가격이에요. 항공권 최저가는 하루 사이에 크게 달라지지 않아서, 새로 가져와도 지금 보이는 가격과 거의 같을 가능성이 높아요.</p>
-    <p class="dim">예약 직전의 정확한 가격은 일정을 눌러 네이버에서 확인하는 편이 빨라요.</p>
+    <p class="dim">예약 직전의 정확한 가격은 일정을 눌러 그 사이트에서 확인하는 편이 빨라요.</p>
     <div class="dialog-actions">
       <button type="button" class="dialog-btn primary" id="dialogKeep">지금 가격으로 볼게요</button>
       <button type="button" class="dialog-btn" id="dialogInsist">그래도 새로 가져오기</button>
     </div>
   </div>
   <div id="dialogStepConfirm" hidden>
-    <h3>정말 새로 가져올까요?</h3>
-    <p>서버가 약 8분 동안 30개 노선을 다시 조회합니다. 끝날 때까지 다른 사람도 새로 가져올 수 없어요.</p>
+    <h3>이 조건으로 가격을 가져올까요?</h3>
+    <dl class="dialog-scope" id="dialogScope"></dl>
+    <p class="dim">숙박·출발일·요일·예산 같은 나머지 조건은 가져온 뒤 거르는 데만 써요. 노선마다 당일치기부터 5박까지, 앞으로 1년 치 가격을 한 번에 가져와요. 가져오는 동안 다른 사람은 새로 가져올 수 없어요.</p>
     <div class="dialog-actions">
-      <button type="button" class="dialog-btn primary" id="dialogCancel">취소</button>
-      <button type="button" class="dialog-btn danger" id="dialogRun">네, 가져올게요</button>
+      <button type="button" class="dialog-btn primary" id="dialogRun">가져오기</button>
+      <button type="button" class="dialog-btn" id="dialogCancel">취소</button>
     </div>
   </div>
 </dialog>
@@ -518,17 +543,58 @@ const $ = id => document.getElementById(id);
 const DEAL_THRESHOLD = 0.15, TOP_PER_DEST = 6;
 // 짠허브 아래(/zzannae-air)에서도, 단독 주소에서도 데이터 파일을 찾도록 현재 경로를 기준으로 잡는다.
 const BASE_PATH = location.pathname.replace(/\/?(index\.html)?$/, "/");
-let airportNames = {}, airportCountries = {}, airlineNames = {}, allRows = [], fetchedAt = "", dataStatus = "";
+let airportNames = {}, airportCountries = {}, airlineNames = {}, allRows = [], fetchedAt = "";
+// 설정된 모든 노선("ICN-NRT")과 노선마다 마지막으로 검색한(가져온) 시각("YYYY-MM-DD HH:MM", 한국 시간).
+let routeKeys = [], routeTimes = {};
 
 const won = n => n.toLocaleString("ko-KR") + "원";
 const nm = c => airportNames[c] || c;
 // 도착 공항의 나라. 데이터에 나라가 적히지 않은 공항은 일본이다(처음부터 있던 노선).
-const countryOf = r => airportCountries[r.d] || "일본";
+const countryOfCode = code => airportCountries[code] || "일본";
+const countryOf = r => countryOfCode(r.d);
+// 도시 이름. 공항이 둘인 도시(도쿄·상하이·타이베이)는 괄호 앞 이름으로 묶는다.
+const cityOf = code => nm(code).replace(/\(.*\)\s*$/, "").trim();
 const toDate = s => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
 const dayHtml = s => { const d = toDate(s), w = d.getDay(); const t = `${d.getMonth() + 1}/${d.getDate()}(${"일월화수목금토"[w]})`; return w === 0 || w === 6 ? `<span class="we">${t}</span>` : t; };
 const rangeHtml = r => `${dayHtml(r.dep)} – ${dayHtml(r.ret)}`;
 const naverUrl = r => `https://flight.naver.com/flights/international/${r.o}-${r.d}-${r.dep}/${r.d}-${r.o}-${r.ret}?adult=1&fareType=Y`;
 const airlines = r => (r.air || []).map(c => airlineNames[c] || c).join(" · ");
+/* 가격 출처. 같은 일정(노선·출발일·귀국일)을 출처끼리 견줘 가장 싼 것을 보여주고, 나머지 출처의 가격은 offers에 담는다. */
+let sourceNames = { naver: "네이버 항공권" };
+const SOURCE_SHORT = { naver: "네이버", "7C": "제주항공" };
+const srcShort = src => SOURCE_SHORT[src] || sourceNames[src] || src;
+const iso8 = s => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+// 일정을 누르면 여는 곳. 가장 싼 출처의 사이트다 (제주항공은 날짜를 넣어 여는 주소가 없어 첫 화면).
+const bookUrl = r => r.src === "7C" ? "https://www.jejuair.net/ko/main/base/index.do" : naverUrl(r);
+const googleUrl = r => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${r.o} to ${r.d} on ${iso8(r.dep)} through ${iso8(r.ret)}`)}&curr=KRW&hl=ko&gl=KR`;
+const skyscannerUrl = r => `https://www.skyscanner.co.kr/transport/flights/${r.o.toLowerCase()}/${r.d.toLowerCase()}/${r.dep.slice(2)}/${r.ret.slice(2)}/?adultsv2=1&cabinclass=economy&rtn=1`;
+// 항공사 공식 사이트. 일정의 항공사가 여기 있으면 비교 링크에 넣는다.
+const AIRLINE_SITES = {
+  KE: "https://www.koreanair.com/", OZ: "https://flyasiana.com/", "7C": "https://www.jejuair.net/", TW: "https://www.twayair.com/",
+  LJ: "https://www.jinair.com/", BX: "https://www.airbusan.com/", RS: "https://flyairseoul.com/", ZE: "https://www.eastarjet.com/",
+  YP: "https://www.airpremia.com/", RF: "https://www.aerok.com/", VJ: "https://www.vietjetair.com/", VN: "https://www.vietnamairlines.com/",
+  MM: "https://www.flypeach.com/", JL: "https://www.jal.co.jp/", NH: "https://www.ana.co.jp/", CI: "https://www.china-airlines.com/", BR: "https://www.evaair.com/",
+};
+function mergeOffers(rows) {
+  const byTrip = new Map();
+  rows.forEach(r => { const key = tripKey(r); const list = byTrip.get(key); if (list) list.push(r); else byTrip.set(key, [r]); });
+  return [...byTrip.values()].map(list => {
+    if (list.length === 1) return list[0];
+    list.sort((a, b) => a.price - b.price);
+    return { ...list[0], offers: list };
+  });
+}
+// 가장 싼 출처가 네이버가 아니면 그 출처를 표시하고, 여러 출처에 가격이 있으면 나란히 적는다.
+const srcBadge = r => r.src && r.src !== "naver" ? `<span class="badge src" title="${srcShort(r.src)} 공식 사이트 가격">공식 사이트</span>` : "";
+const offersText = r => r.offers ? `<span class="offers">${r.offers.map((o, i) => `${i ? "" : "<b>"}${srcShort(o.src)} ${manWon(o.price)}만${i ? "" : "</b>"}`).join(" · ")}</span>` : "";
+function compareHtml(r) {
+  const links = [];
+  (r.offers || [r]).forEach(o => links.push([`${srcShort(o.src)} ${won(o.price)}`, bookUrl(o)]));
+  if (!links.some(([, url]) => url.includes("naver.com"))) links.push(["네이버 항공권", naverUrl(r)]);
+  links.push(["구글 항공편", googleUrl(r)], ["스카이스캐너", skyscannerUrl(r)]);
+  (r.air || []).forEach(c => { if (AIRLINE_SITES[c] && c !== "7C") links.push([`${airlineNames[c] || c} 공식`, AIRLINE_SITES[c]]); });
+  return `<div class="compare"><span>다른 곳과 비교</span>${links.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`).join("")}</div>`;
+}
 const stayLabel = r => r.days === 1 ? "당일치기" : `${r.days - 1}박`;
 // 편도 소요 시간. 경유 노선은 갈아타며 기다리는 시간까지 들어간 값이다. 예전에 가져온 가격에는 없다.
 const durText = r => { if (!r.dur) return ""; const h = Math.floor(r.dur / 60), m = r.dur % 60; return ` · 편도 ${h ? h + "시간" : ""}${h && m ? " " : ""}${m ? m + "분" : ""}`; };
@@ -546,14 +612,14 @@ function includesWeekend(r) {
 }
 
 // 출발일 범위. '날짜 직접 선택'이면 두 날짜 칸의 값을, 아니면 오늘부터 N개월을 쓴다.
-function dateRange() {
+function dateRange(f) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  if ($("months").value !== "custom") {
-    const until = new Date(today); until.setMonth(until.getMonth() + +$("months").value);
+  if (f.months !== "custom") {
+    const until = new Date(today); until.setMonth(until.getMonth() + +f.months);
     return [today, until];
   }
-  const from = $("fromDate").value ? parseIso($("fromDate").value) : today;
-  const until = $("toDate").value ? parseIso($("toDate").value) : new Date(8640000000000000);
+  const from = f.from ? parseIso(f.from) : today;
+  const until = f.to ? parseIso(f.to) : new Date(8640000000000000);
   return from <= until ? [from, until] : [until, from];
 }
 
@@ -564,7 +630,7 @@ function onPeriodChange() {
     const today = new Date(), until = new Date(); until.setMonth(until.getMonth() + 3);
     $("fromDate").value = isoDate(today); $("toDate").value = isoDate(until);
   }
-  renderResults();
+  onFilterInput();
 }
 
 // 위탁 수하물이 기본 운임에 들어가는 대형 항공사. 여기 없는 곳은 저비용 항공사로 본다.
@@ -573,31 +639,47 @@ const FAV_KEY = "zzannaeair.favorites";
 let favorites = (() => { try { const v = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } })();
 const checkedValue = name => document.querySelector(`input[name=${name}]:checked`).value;
 
-/* 고른 조건을 주소 뒤에 붙여 둔다. 그 주소를 보내거나 즐겨찾기하면 같은 조건으로 열린다. 기본값과 같은 것은 적지 않는다. */
+/* 조건 막대에서 지금 고른 값. 검색 버튼을 누르면 applied에 옮겨 담고, 결과는 applied로만 거른다. */
+function readFilters() {
+  return {
+    origin: checkedValue("origin"), country: checkedValue("country"), city: $("city").value,
+    nights: [...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value),
+    weekend: checkedValue("weekend") === "weekend",
+    months: $("months").value, from: $("fromDate").value, to: $("toDate").value,
+    direct: $("direct").checked, carrier: checkedValue("carrier"), budget: $("budget").value,
+  };
+}
+let applied = null;
+
+/* 검색한 조건을 주소 뒤에 붙여 둔다. 그 주소를 보내거나 즐겨찾기하면 같은 조건으로 열린다. 기본값과 같은 것은 적지 않는다. */
 const DEFAULT_NIGHTS = "2,3,4";
 const COUNTRY_CODES = { "일본": "jp", "베트남": "vn", "중국": "cn", "대만": "tw" };   // 주소에 적는 여행지 이름
-function writeUrl() {
+function writeUrl(f) {
   const q = new URLSearchParams();
-  const nights = [...document.querySelectorAll("input[name=nights]:checked")].map(i => i.value).join(",");
-  if (checkedValue("origin")) q.set("from", checkedValue("origin"));
-  if (checkedValue("country")) q.set("to", COUNTRY_CODES[checkedValue("country")]);
+  const nights = f.nights.join(",");
+  if (f.origin) q.set("from", f.origin);
+  if (f.country) q.set("to", COUNTRY_CODES[f.country]);
+  if (f.city) q.set("city", f.city);
   if (nights !== DEFAULT_NIGHTS) q.set("nights", nights);
-  if (checkedValue("weekend") === "weekend") q.set("weekend", "1");
-  if ($("months").value === "custom") { if ($("fromDate").value) q.set("start", $("fromDate").value); if ($("toDate").value) q.set("end", $("toDate").value); }
-  else if ($("months").value !== "3") q.set("months", $("months").value);
-  if ($("direct").checked) q.set("direct", "1");
-  if (checkedValue("carrier")) q.set("carrier", checkedValue("carrier"));
-  if ($("budget").value) q.set("budget", $("budget").value);
+  if (f.weekend) q.set("weekend", "1");
+  if (f.months === "custom") { if (f.from) q.set("start", f.from); if (f.to) q.set("end", f.to); }
+  else if (f.months !== "3") q.set("months", f.months);
+  if (f.direct) q.set("direct", "1");
+  if (f.carrier) q.set("carrier", f.carrier);
+  if (f.budget) q.set("budget", f.budget);
   if (selectedRoute) q.set("route", selectedRoute);
   const text = q.toString();
   history.replaceState(null, "", (text ? `?${text}` : location.pathname) + location.hash);
 }
+// 주소의 조건을 조건 막대에 채운다. 도시 목록은 가격 파일의 노선으로 만들므로 파일을 읽은 뒤에 부른다.
 function readUrl() {
   const q = new URLSearchParams(location.search);
   const check = (name, value) => { const el = document.querySelector(`input[name=${name}][value="${value}"]`); if (el) el.checked = true; };
   if (["ICN", "GMP"].includes(q.get("from"))) check("origin", q.get("from"));
   const toCountry = Object.keys(COUNTRY_CODES).find(name => COUNTRY_CODES[name] === q.get("to"));
   if (toCountry) check("country", toCountry);
+  fillCities();
+  if ([...$("city").options].some(o => o.value && o.value === q.get("city"))) { $("city").value = q.get("city"); onCityChange(); }
   if (q.has("nights")) { const want = q.get("nights").split(","); document.querySelectorAll("input[name=nights]").forEach(i => { i.checked = want.includes(i.value); }); }
   if (q.get("weekend") === "1") check("weekend", "weekend");
   const iso = /^\d{4}-\d{2}-\d{2}$/;
@@ -611,18 +693,84 @@ function readUrl() {
   if (/^[A-Z]{3}-[A-Z]{3}$/.test(q.get("route") || "")) selectedRoute = q.get("route");
 }
 
-function filteredRows() {
-  const origin = checkedValue("origin"), carrier = checkedValue("carrier"), country = checkedValue("country");
-  const budget = $("budget").value ? +$("budget").value : Infinity;
-  const days = new Set([...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value + 1));
-  const weekendOnly = document.querySelector("input[name=weekend]:checked").value === "weekend";
-  const directOnly = $("direct").checked;
-  const [from, until] = dateRange();
+// 도시 목록. 나라를 골랐으면 그 나라 도시만, '전체'면 모든 도시를 나라별로 묶는다. 고른 도시가 목록에 없으면 '모든 도시'로 돌린다.
+function fillCities() {
+  const country = checkedValue("country"), keep = $("city").value;
+  const byCountry = {};
+  routeKeys.forEach(key => {
+    const d = key.split("-")[1], c = countryOfCode(d);
+    if (!country || c === country) (byCountry[c] ||= new Set()).add(cityOf(d));
+  });
+  const options = list => [...list].map(city => `<option value="${city}">${city}</option>`).join("");
+  $("city").innerHTML = `<option value="">${country ? `${country} 모든 도시` : "모든 도시"}</option>` + (country
+    ? options(byCountry[country] || [])
+    : Object.keys(COUNTRY_CODES).filter(c => byCountry[c]).map(c => `<optgroup label="${c}">${options(byCountry[c])}</optgroup>`).join(""));
+  $("city").value = [...$("city").options].some(o => o.value === keep) ? keep : "";
+}
+// '전체'에서 도시를 고르면 나라도 그 도시의 나라로 맞춘다.
+function onCityChange() {
+  const city = $("city").value;
+  const key = city && routeKeys.find(k => cityOf(k.split("-")[1]) === city);
+  if (key && !checkedValue("country")) {
+    document.querySelector(`input[name=country][value="${countryOfCode(key.split("-")[1])}"]`).checked = true;
+    fillCities(); $("city").value = city;
+  }
+}
+// 조건을 바꾸면 바로 결과에 반영한다.
+function onFilterInput(event) {
+  if (event && event.target.name === "country") { $("city").value = ""; fillCities(); }
+  if (event && event.target.id === "city") onCityChange();
+  applyFilters();
+}
+
+// 조건에 드는 노선(출발·나라·도시 기준). '가격 새로 가져오기'가 가져오는 범위다.
+function scopeRoutes(f) {
+  return routeKeys.filter(key => {
+    const [o, d] = key.split("-");
+    return (!f.origin || o === f.origin) && (!f.country || countryOfCode(d) === f.country) && (!f.city || cityOf(d) === f.city);
+  });
+}
+const scopeName = f => [f.origin ? nm(f.origin) + " 출발" : "", f.city || f.country || (f.origin ? "" : "전체")].filter(Boolean).join(" ");
+
+/* 노선마다 가져온 때 */
+const todayKst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const daysAgo = at => Math.round((Date.parse(todayKst()) - Date.parse(at.slice(0, 10))) / DAY_MS);
+const isFresh = key => (routeTimes[key] || "").startsWith(todayKst());
+const dayWord = at => { const n = daysAgo(at); return n <= 0 ? "오늘" : n === 1 ? "어제" : `${n}일 전`; };
+function ageLabel(at) {
+  if (!at) return "가져오기 전";
+  const n = daysAgo(at);
+  return n <= 1 ? `${dayWord(at)} ${at.slice(11, 16)}` : `${n}일 전(${+at.slice(5, 7)}/${+at.slice(8, 10)})`;
+}
+const ageHtml = (key, suffix = " 가져옴") => `<span class="age${isFresh(key) ? "" : " old"}">${ageLabel(routeTimes[key])}${suffix}</span>`;
+
+const wordOrder = w => w === "오늘" ? 0 : w === "어제" ? 1 : w === "가져오기 전" ? Infinity : parseInt(w);
+// 상태 줄: 고른 범위의 노선들이 언제 가져온 가격인지 날짜별로 센다.
+function statusText() {
+  if (!applied) return "";
+  const scope = scopeRoutes(applied);
+  const counts = {};
+  scope.forEach(key => { const at = routeTimes[key]; const word = at ? dayWord(at) : "가져오기 전"; counts[word] = (counts[word] || 0) + 1; });
+  const words = Object.keys(counts);
+  const latest = scope.map(k => routeTimes[k] || "").sort().at(-1);
+  const when = words.length === 1
+    ? (words[0] === "가져오기 전" ? "아직 가져온 가격 없음" : `${ageLabel(latest)}에 가져온 가격`)
+    : words.sort((a, b) => wordOrder(a) - wordOrder(b)).map(w => `${w} ${counts[w]}개`).join(" · ");
+  return `${scopeName(applied)} ${scope.length}개 노선 · ${when}`;
+}
+
+function filteredRows(f) {
+  const { origin, carrier, country, city } = f;
+  const budget = f.budget ? +f.budget : Infinity;
+  const days = new Set(f.nights.map(n => n + 1));
+  const weekendOnly = f.weekend, directOnly = f.direct;
+  const [from, until] = dateRange(f);
   return allRows.filter(r => {
     if (!days.has(r.days)) return false;
     if (directOnly && r.stops !== 0) return false;
     if (origin && r.o !== origin) return false;
     if (country && countryOf(r) !== country) return false;
+    if (city && cityOf(r.d) !== city) return false;
     if (r.price > budget) return false;
     if (carrier && (r.air || []).every(c => FULL_SERVICE.has(c)) !== (carrier === "fsc")) return false;
     const dep = toDate(r.dep);
@@ -639,20 +787,20 @@ function showEmpty(message) {
   $("list").innerHTML = `<div class="empty">${message}</div>`;
 }
 
-// '조건' 버튼에 적는 요약. 숙박·출발일은 늘 적고, 나머지는 기본값이 아닐 때만 적는다.
-function renderFilterSummary() {
+// '조건' 버튼에 적는 요약(검색한 조건). 숙박·출발일은 늘 적고, 나머지는 기본값이 아닐 때만 적는다.
+function renderFilterSummary(f) {
   const parts = [];
-  const label = (name) => document.querySelector(`input[name=${name}]:checked`).parentElement.textContent.trim();
-  if (checkedValue("origin")) parts.push(label("origin") + " 출발");
-  if (checkedValue("country")) parts.push(label("country"));
-  const nights = [...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value);
+  const label = (name, value) => document.querySelector(`input[name=${name}][value="${value}"]`).parentElement.textContent.trim();
+  if (f.origin) parts.push(label("origin", f.origin) + " 출발");
+  if (f.city || f.country) parts.push(f.city || f.country);
+  const nights = f.nights;
   const contiguous = nights.length > 2 && nights[0] > 0 && nights.every((n, i) => !i || n === nights[i - 1] + 1);
   parts.push(!nights.length ? "숙박 없음" : contiguous ? `${nights[0]}~${nights.at(-1)}박` : nights.map(n => n ? n + "박" : "당일").join("·"));
-  if (checkedValue("weekend") === "weekend") parts.push("주말 포함");
-  parts.push($("months").value === "custom" ? "날짜 지정" : $("months").selectedOptions[0].textContent.replace("앞으로 ", ""));
-  if ($("direct").checked) parts.push("직항");
-  if (checkedValue("carrier")) parts.push(label("carrier"));
-  if ($("budget").value) parts.push($("budget").selectedOptions[0].textContent);
+  if (f.weekend) parts.push("주말 포함");
+  parts.push(f.months === "custom" ? "날짜 지정" : $("months").querySelector(`option[value="${f.months}"]`).textContent.replace("앞으로 ", ""));
+  if (f.direct) parts.push("직항");
+  if (f.carrier) parts.push(label("carrier", f.carrier));
+  if (f.budget) parts.push($("budget").querySelector(`option[value="${f.budget}"]`).textContent);
   $("filterSummary").textContent = parts.join(" · ");
 }
 function setFilterPanel(open) {
@@ -661,18 +809,21 @@ function setFilterPanel(open) {
 }
 
 function renderResults() {
-  renderFilterSummary();
-  if (!allRows.length) return showEmpty("아직 가져온 가격이 없습니다.");
-  const rows = filteredRows();
-  writeUrl();
+  if (!applied) return;
+  renderFilterSummary(applied);
+  writeUrl(applied);
+  if (!busy) $("statusLine").textContent = statusText();
+  const rows = mergeOffers(filteredRows(applied));
   if (!rows.length) {
-    // 고른 숙박 길이의 가격을 아직 한 번도 가져오지 않은 경우(예: 새로 생긴 당일치기·1박)는 따로 알려준다.
-    const country = checkedValue("country");
-    if (country && !allRows.some(r => countryOf(r) === country)) return showEmpty(`${country} 노선의 가격은 아직 가져오지 않았습니다. '가격 새로 가져오기'를 눌러 주세요.`);
-    const fetched = new Set(allRows.map(r => r.days));
-    const wanted = [...document.querySelectorAll("input[name=nights]:checked")].map(i => +i.value + 1);
+    // 고른 노선이나 숙박 길이의 가격을 아직 한 번도 가져오지 않은 경우(예: 새로 넣은 도시·5박)는 따로 알려준다.
+    const later = busy ? "지금 새로 가져오는 중이에요. 끝나면 바로 보여드릴게요." : "'가격 새로 가져오기'를 누르면 가져와요.";
+    const scope = new Set(scopeRoutes(applied));
+    const scopeRows = allRows.filter(r => scope.has(r.o + "-" + r.d));
+    if (!scopeRows.length) return showEmpty(`${scopeName(applied)} 노선의 가격은 아직 없어요. ${later}`);
+    const fetched = new Set(scopeRows.map(r => r.days));
+    const wanted = applied.nights.map(n => n + 1);
     return showEmpty(wanted.length && !wanted.some(n => fetched.has(n))
-      ? "고른 숙박 길이의 가격은 아직 가져오지 않았습니다. '가격 새로 가져오기'를 눌러 주세요."
+      ? `고른 숙박 길이의 가격은 아직 없어요. ${later}`
       : "조건에 맞는 일정이 없습니다. 숙박·출발일 범위를 넓히거나 예산·항공사 조건을 풀어 보세요.");
   }
 
@@ -695,10 +846,10 @@ function renderResults() {
   const sorted = [...rows].sort((a, b) => a.price - b.price);
   const best = sorted[0], dealCount = rows.filter(isDeal).length;
   $("summary").innerHTML = `
-    <a class="stat hero" href="${naverUrl(best)}" target="_blank" rel="noopener noreferrer">
+    <a class="stat hero" href="${bookUrl(best)}" target="_blank" rel="noopener noreferrer">
       <div class="label">지금 가장 싼 일정</div>
       <div class="value">${won(best.price)}</div>
-      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${stayLabel(best)} · ${airlines(best)}${durText(best)}</div>
+      <div class="detail">${nm(best.o)} → ${nm(best.d)} · ${rangeHtml(best).replace(/<[^>]+>/g, "")} · ${stayLabel(best)} · ${airlines(best)}${durText(best)}${best.src !== "naver" ? " · 공식 사이트 가격" : ""} · ${ageLabel(routeTimes[best.o + "-" + best.d])} 가져옴</div>
     </a>
     <div class="stat"><div class="label">조건에 맞는 일정</div><div class="value">${rows.length.toLocaleString("ko-KR")}개</div><div class="detail">${groups.length}개 노선</div></div>
     <div class="stat"><div class="label">평균보다 15% 이상 싼 일정</div><div class="value">${dealCount.toLocaleString("ko-KR")}개</div><div class="detail">노선별 조건 내 평균 기준</div></div>`;
@@ -709,19 +860,19 @@ function renderResults() {
     const [o, d] = g.key.split("-");
     return `<article class="dest">
       <div class="dest-head">
-        <div><div class="from">${nm(o)} 출발</div><button type="button" class="city" data-route="${g.key}" title="달력에서 보기">${nm(d)}</button><button type="button" class="fav" data-fav="${g.key}" aria-pressed="${isFav(g.key)}" aria-label="${nm(o)} → ${nm(d)} 관심 노선${isFav(g.key) ? " 해제" : "으로 등록"}" title="관심 노선${isFav(g.key) ? " 해제" : "으로 등록"}">${isFav(g.key) ? "★" : "☆"}</button></div>
+        <div><div class="from">${nm(o)} 출발 · ${ageHtml(g.key)}</div><button type="button" class="city" data-route="${g.key}" title="달력에서 보기">${nm(d)}</button><button type="button" class="fav" data-fav="${g.key}" aria-pressed="${isFav(g.key)}" aria-label="${nm(o)} → ${nm(d)} 관심 노선${isFav(g.key) ? " 해제" : "으로 등록"}" title="관심 노선${isFav(g.key) ? " 해제" : "으로 등록"}">${isFav(g.key) ? "★" : "☆"}</button></div>
         <div class="min"><b>${won(g.min)}</b><div>평균 ${won(Math.round(g.avg))}</div></div>
       </div>` +
-      g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer">
+      g.list.slice(0, TOP_PER_DEST).map(r => `<a class="trip ${isDeal(r) ? "deal" : ""}" href="${bookUrl(r)}" target="_blank" rel="noopener noreferrer">
         <span class="when">${rangeHtml(r)}</span><span class="price">${won(r.price)}</span>
-        <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}${durText(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
+        <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${srcBadge(r)}${airlines(r)}${durText(r)}${offersText(r)}</span><span class="off">${offText(r)}</span></a>`).join("") +
       `</article>`;
   }).join("");
 
-  $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer">
+  $("list").innerHTML = sorted.slice(0, 30).map((r, i) => `<a class="${isDeal(r) ? "deal" : ""}" href="${bookUrl(r)}" target="_blank" rel="noopener noreferrer">
       <span class="n">${i + 1}</span><span class="route">${nm(r.o)} → ${nm(r.d)}</span>
       <span class="when">${rangeHtml(r)}</span>
-      <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${airlines(r)}${durText(r)}</span>
+      <span class="meta"><span class="badge">${stayLabel(r)}</span>${stopBadge(r)}${srcBadge(r)}${airlines(r)}${durText(r)}${offersText(r)}${isFresh(r.o + "-" + r.d) ? "" : " " + ageHtml(r.o + "-" + r.d, " 가격")}</span>
       <span class="price">${won(r.price)}<small>${offText(r)}</small></span></a>`).join("");
 }
 
@@ -832,14 +983,14 @@ function renderCalendar(groups) {
       const p = piece(b, weekStart), depth = depthOf(b.r.price);
       const name = group ? `${manWon(b.r.price)}만` : routeLabel(b.r.o + "-" + b.r.d);
       const extra = group ? stayLabel(b.r) : `${manWon(b.r.price)}만`;
-      html += `<a class="bar${depth >= 55 ? " strong" : ""}${p.cls}" href="${naverUrl(b.r)}" target="_blank" rel="noopener noreferrer"
+      html += `<a class="bar${depth >= 55 ? " strong" : ""}${p.cls}" href="${bookUrl(b.r)}" target="_blank" rel="noopener noreferrer"
         style="grid-column:${p.column};grid-row:${b.lane + 2};--depth:${depth}%" title="${describe(b.r)}">${b.dep < weekStart ? "↳ " : ""}${name}<small>${extra}</small></a>`;
     });
     html += `</div>`;
   }
   html += picked
-    ? `<div class="cal-pick"><b>${nm(picked.o)} → ${nm(picked.d)}</b><span>${rangeHtml(picked)} · ${stayLabel(picked)}</span><span>${stopBadge(picked)}${airlines(picked)}${durText(picked)}</span>
-        <a href="${naverUrl(picked)}" target="_blank" rel="noopener noreferrer"><b>${won(picked.price)}</b> · 네이버에서 보기 →</a></div>` + dayTripsHtml(picked, group)
+    ? `<div class="cal-pick"><b>${nm(picked.o)} → ${nm(picked.d)}</b><span>${rangeHtml(picked)} · ${stayLabel(picked)}</span><span>${stopBadge(picked)}${airlines(picked)}${durText(picked)} ${ageHtml(picked.o + "-" + picked.d)}</span>
+        <a href="${bookUrl(picked)}" target="_blank" rel="noopener noreferrer"><b>${won(picked.price)}</b> · ${srcShort(picked.src)}에서 보기 →</a></div>` + compareHtml(picked) + dayTripsHtml(picked, group)
     : `<div class="cal-pick hint">날짜 아래 가격을 누르면 그 일정의 출발일부터 귀국일까지가 표시됩니다.</div>`;
   $("calendar").innerHTML = html;
 }
@@ -852,7 +1003,7 @@ function dayTripsHtml(picked, group) {
   if (!group) { const seen = new Set([picked.o + "-" + picked.d]); others = others.filter(r => !seen.has(r.o + "-" + r.d) && seen.add(r.o + "-" + r.d)); }
   if (!others.length) return "";
   return `<div class="day-trips"><h3>${dayHtml(picked.dep)} 출발 ${group ? "다른 일정" : "다른 노선"}</h3>` + others.slice(0, DAY_TRIPS_MAX).map(r =>
-    `<a href="${naverUrl(r)}" target="_blank" rel="noopener noreferrer"><span>${group ? "" : `<b>${routeLabel(r.o + "-" + r.d)}</b> · `}${dayHtml(r.ret)} 귀국 · ${stayLabel(r)}</span>
+    `<a href="${bookUrl(r)}" target="_blank" rel="noopener noreferrer"><span>${group ? "" : `<b>${routeLabel(r.o + "-" + r.d)}</b> · `}${dayHtml(r.ret)} 귀국 · ${stayLabel(r)}</span>
       <span class="dim">${stopBadge(r)}${airlines(r)}${durText(r)}</span><b class="p">${won(r.price)}</b></a>`).join("") + `</div>`;
 }
 
@@ -899,10 +1050,13 @@ async function loadData() {
   if (!res.ok) throw new Error(res.status);
   const data = await res.json();
   const changed = data.fetched_at !== fetchedAt;
+  sourceNames = data.sources || { naver: "네이버 항공권" };
   airportNames = data.airport_names; airportCountries = data.airport_countries || {}; airlineNames = data.airline_names; fetchedAt = data.fetched_at;
   allRows = data.rows.map(values => Object.fromEntries(data.columns.map((c, i) => [c, values[i]])));
-  dataStatus = `${data.fetched_at}에 가져온 가격 · 일정 ${allRows.length.toLocaleString("ko-KR")}건` +
-    (data.failed.length ? ` · 이번에 못 가져온 노선: ${data.failed.join(", ")}` : "");
+  allRows.forEach(r => { r.src ||= "naver"; });   // 출처 칸이 없던 예전 일정은 네이버
+  // 노선 목록·노선별 시각이 없던 예전 파일은 일정에 있는 노선과 전체 가져온 시각으로 채운다.
+  routeKeys = data.routes || [...new Set(allRows.map(r => r.o + "-" + r.d))];
+  routeTimes = data.route_fetched_at || Object.fromEntries(routeKeys.map(k => [k, data.fetched_at]));
   renderResults();
   return changed;
 }
@@ -917,35 +1071,41 @@ function showProgress(progress) {
   $("progressText").textContent = total ? `${done} / ${total}개 노선 · ${pct}%` : "준비 중";
 }
 
-function setBusy(busy, message) {
-  if (!busy) $("progress").hidden = true;
-  $("refreshBtn").disabled = busy;
-  $("refreshBtn").textContent = busy ? "가져오는 중…" : "가격 새로 가져오기";
-  $("dot").className = "dot" + (busy ? " live" : "");
-  $("statusLine").textContent = message || dataStatus;
+// 서버가 가격을 가져오는 중인지. 그동안은 '가격 새로 가져오기'를 막는다 (가져오기는 한 번에 하나).
+let busy = false;
+const refreshLabel = () => `${applied ? scopeName(applied) + " " : ""}가격 새로 가져오기`;
+function setBusy(on, message) {
+  busy = on;
+  if (!on) $("progress").hidden = true;
+  $("refreshBtn").disabled = on;
+  $("refreshBtn").textContent = on ? "가져오는 중…" : refreshLabel();
+  $("dot").className = "dot" + (on ? " live" : "");
+  $("statusLine").textContent = message || statusText();
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const getStatus = async () => (await fetch(BASE_PATH + "api/status", { cache: "no-store" })).json();
+const SECONDS_PER_ROUTE = 30;   // 노선 하나를 모든 출처에서 가져오는 데 걸리는 대략의 시간   
+const minutesFor = n => Math.max(1, Math.round(n * SECONDS_PER_ROUTE / 60));
 
 // 서버(GitHub Actions)가 가져오기를 끝내고, 새 가격 파일이 사이트에 반영될 때까지 기다린다.
-async function waitForNewData() {
+async function waitForNewData(label) {
   const started = Date.now();
   const elapsed = () => { const sec = Math.round((Date.now() - started) / 1000); return `${Math.floor(sec / 60)}분 ${sec % 60}초 경과`; };
   let seenRunning = false;
-  while (Date.now() - started < 12 * 60 * 1000) {
+  while (Date.now() - started < 30 * 60 * 1000) {
     await sleep(10000);
     const status = await getStatus().catch(() => null);
     if (!status || status.error) continue;
     if (status.running) {
       seenRunning = true;
       const last = status.progress && status.progress.done ? ` · 방금 ${status.progress.label}` : "";
-      setBusy(true, `서버가 새 가격을 가져오는 중입니다 · ${elapsed()}${last}`);
+      setBusy(true, `${label} · ${elapsed()}${last}`);
       showProgress(status.progress);
       continue;
     }
     if (!seenRunning && Date.now() - started < 60000) continue;  // 실행이 목록에 뜨기 전
-    if (status.run && status.run.conclusion !== "success") return setBusy(false, "가져오기가 실패했습니다. 잠시 뒤 다시 시도해 주세요. 지금은 이전 가격을 보여줍니다.");
+    if (status.run && status.run.conclusion !== "success") return setBusy(false, "가져오기가 실패했습니다. 잠시 뒤 다시 시도해 주세요. 지금은 마지막으로 가져온 가격을 보여줍니다.");
     // 가져오기는 끝났고, 새 파일이 배포될 때까지 조금 더 기다린다.
     setBusy(true, `새 가격을 사이트에 반영하는 중입니다 · ${elapsed()}`);
     $("progress").hidden = true;
@@ -958,71 +1118,105 @@ async function waitForNewData() {
   setBusy(false, "시간이 너무 오래 걸립니다. 잠시 뒤 새로고침해 주세요.");
 }
 
+// 가져온 시각("YYYY-MM-DD HH:MM", 한국 시간)으로부터 지난 시간. 모르면 Infinity.
 const FRESH_HOURS = 24;
-
-// 가져온 시각("YYYY-MM-DD HH:MM", 한국 시간)으로부터 지난 시간. 알 수 없으면 Infinity.
-function hoursSinceFetch() {
-  if (!fetchedAt) return Infinity;
-  const at = new Date(fetchedAt.replace(" ", "T") + ":00+09:00");
-  return isNaN(at) ? Infinity : (Date.now() - at.getTime()) / 3600000;
+function hoursSince(at) {
+  if (!at) return Infinity;
+  const t = new Date(at.replace(" ", "T") + ":00+09:00");
+  return isNaN(t) ? Infinity : (Date.now() - t.getTime()) / 3600000;
 }
+const ageText = hours => hours < 1 ? `${Math.max(1, Math.round(hours * 60))}분 전` : `${Math.floor(hours)}시간 전`;
 
-function ageText(hours) {
-  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}분 전`;
-  return `${Math.floor(hours)}시간 전`;
-}
-
-// 버튼을 눌렀을 때: 최근 24시간 안에 가져온 가격이 있으면 안내 → 재확인을 거치고, 없으면 바로 가져온다.
+// '가격 새로 가져오기': 고른 출발·나라·도시에 드는 노선을 모두 다시 가져온다(오늘 가져온 노선도). 늘 안내 창으로 범위를 보여주고 확인받는다.
+// 범위의 노선을 모두 최근 24시간 안에 가져왔으면 '충분히 최신' 안내를 먼저 보여준다.
+let pendingRoutes = [];
 function onRefreshClick() {
-  const hours = hoursSinceFetch();
-  if (hours >= FRESH_HOURS) return requestRefresh();
-  $("dialogAge").textContent = ageText(hours);
-  $("dialogStepNotice").hidden = false;
-  $("dialogStepConfirm").hidden = true;
+  if (busy) return;
+  pendingRoutes = scopeRoutes(applied);
+  if (!pendingRoutes.length) return setBusy(false, "가져올 노선이 없습니다.");
+  const ages = pendingRoutes.map(key => hoursSince(routeTimes[key]));
+  const oldest = Math.max(...ages);
+  const cities = [...new Set(pendingRoutes.map(key => cityOf(key.split("-")[1])))];
+  const times = pendingRoutes.map(key => routeTimes[key]).filter(Boolean).sort();
+  const missing = pendingRoutes.length - times.length;
+  const lastText = (!times.length ? "아직 가져온 적 없음"
+    : times[0] === times.at(-1) ? ageLabel(times[0]) : `${ageLabel(times[0])} ~ ${ageLabel(times.at(-1))}`)
+    + (times.length && missing ? ` · 처음 가져오는 노선 ${missing}개` : "");
+  const row = (term, text) => `<dt>${term}</dt><dd>${text}</dd>`;
+  $("dialogScope").innerHTML =
+    row("출발", applied.origin ? nm(applied.origin) : "인천·김포") +
+    row("여행지", `${applied.city || applied.country || "전체"} · ${pendingRoutes.length}개 노선`) +
+    (cities.length <= 8 ? row("도시", cities.join(", ")) : "") +
+    row("가져올 곳", Object.values(sourceNames).join(", ")) +
+    row("마지막", lastText) +
+    row("걸리는 시간", `약 ${minutesFor(pendingRoutes.length)}분`);
+  const allFresh = oldest < FRESH_HOURS;
+  if (allFresh) $("dialogAge").textContent = ageText(oldest);
+  $("dialogStepNotice").hidden = !allFresh;
+  $("dialogStepConfirm").hidden = allFresh;
   $("refreshDialog").showModal();
 }
 
-async function requestRefresh() {
+async function requestRefresh(routes) {
+  const label = n => `${scopeName(applied)} 노선 ${n}개의 가격을 새로 가져오는 중 · 약 ${minutesFor(n)}분`;
   setBusy(true, "서버에 가져오기를 요청하는 중…");
   showProgress(null);
   try {
-    const res = await fetch(BASE_PATH + "api/refresh", { method: "POST" });
+    const res = await fetch(BASE_PATH + "api/refresh", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ routes }),
+    });
     const body = await res.json().catch(() => ({}));
-    if (res.status === 202 || body.running) return waitForNewData();
+    if (res.status === 202) {
+      const started = body.routes || routes, skipped = routes.length - started.length;
+      return waitForNewData(label(started.length) + (skipped ? ` (방금 가져온 ${skipped}개는 건너뜀)` : ""));
+    }
+    if (body.running) return waitForNewData("다른 사람이 요청한 가격을 가져오는 중이에요. 끝난 뒤 다시 눌러 주세요");
     setBusy(false, body.error || "요청에 실패했습니다.");
   } catch (e) {
     setBusy(false, "요청에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
   }
 }
 
+// 조건 막대에 고른 조건으로 쌓인 가격을 다시 걸러 보여준다.
+function applyFilters() {
+  applied = readFilters();
+  selectedMonth = null; selectedTrip = null;
+  if (selectedRoute && !scopeRoutes(applied).includes(selectedRoute)) selectedRoute = null;
+  if (!busy) $("refreshBtn").textContent = refreshLabel();
+  renderResults();
+}
+
 async function load() {
   try {
     await loadData();
-    setBusy(false);
   } catch (e) {
     $("statusLine").textContent = "가격을 불러오지 못했습니다.";
     showEmpty("가격 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.");
+    return;
   }
+  // 처음 열 때는 주소의 조건(없으면 기본값)으로 쌓인 가격을 보여준다.
+  readUrl();
+  applied = readFilters();
+  renderResults();
+  setBusy(false);
   // 다른 곳에서 이미 가져오기를 시작했다면 이어서 진행 상황을 보여준다.
   const status = await getStatus().catch(() => null);
-  if (status && status.running) { setBusy(true, "서버가 새 가격을 가져오는 중입니다"); showProgress(status.progress); waitForNewData(); }
+  if (status && status.running) { setBusy(true, "서버가 새 가격을 가져오는 중입니다"); showProgress(status.progress); waitForNewData("서버가 새 가격을 가져오는 중입니다"); }
 }
 
-readUrl();
-renderFilterSummary();
-document.querySelectorAll("input[name=nights], input[name=weekend], input[name=origin], input[name=country], input[name=carrier], #budget, #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", renderResults));
+document.querySelectorAll("input[name=nights], input[name=weekend], input[name=origin], input[name=country], input[name=carrier], #city, #budget, #direct, #fromDate, #toDate").forEach(el => el.addEventListener("change", onFilterInput));
 $("months").addEventListener("change", onPeriodChange);
 $("routes").addEventListener("click", onRoutePick);
 $("dests").addEventListener("click", onRoutePick);
 $("calendar").addEventListener("click", onCalendarClick);
-$("refreshBtn").addEventListener("click", onRefreshClick);
-$("filterToggle").addEventListener("click", () => setFilterPanel(!$("filterPanel").classList.contains("open")));
 $("panelDone").addEventListener("click", () => { setFilterPanel(false); $("filterToggle").focus({ preventScroll: true }); });
-document.querySelector(".jump").addEventListener("click", () => setFilterPanel(false));
+$("refreshBtn").addEventListener("click", onRefreshClick);
 $("dialogKeep").addEventListener("click", () => $("refreshDialog").close());
 $("dialogCancel").addEventListener("click", () => $("refreshDialog").close());
 $("dialogInsist").addEventListener("click", () => { $("dialogStepNotice").hidden = true; $("dialogStepConfirm").hidden = false; });
-$("dialogRun").addEventListener("click", () => { $("refreshDialog").close(); requestRefresh(); });
+$("dialogRun").addEventListener("click", () => { $("refreshDialog").close(); requestRefresh(pendingRoutes); });
+$("filterToggle").addEventListener("click", () => setFilterPanel(!$("filterPanel").classList.contains("open")));
+document.querySelector(".jump").addEventListener("click", () => setFilterPanel(false));
 load();
 </script>
 </body>
